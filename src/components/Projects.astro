@@ -1,7 +1,7 @@
 ---
 import { getCollection } from 'astro:content';
 
-const projects = await getCollection('projects');
+const projects = (await getCollection('projects')).sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99)).slice(0, 4);
 ---
 
 <section id="projects" class="section">
@@ -14,7 +14,13 @@ const projects = await getCollection('projects');
       {projects.map((project, index) => (
         <div class="project-card reveal" style={`transition-delay:${index * 0.05}s`}>
           <div class="project-img">
-            <span>Capture du projet</span>
+            
+            {project.data.image ? (
+              <img src={project.data.image.src} alt={project.data.title} style="width:100%;height:100%;object-fit:cover;" />
+            ) : (
+              <span>Capture du projet</span>
+            )}
+
             <div class="project-img-overlay"></div>
             <span class={`project-status status-${project.data.status}`}>
               {project.data.status === 'live' && 'Live'}

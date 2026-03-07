@@ -30,6 +30,7 @@ const projects = defineCollection({
       demoUrl: z.string().optional(),
       githubUrl: z.string().optional(),
       apiDocUrl: z.string().optional(),
+      order: z.number().optional(),
     }),
 });
 

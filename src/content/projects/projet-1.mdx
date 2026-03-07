@@ -1,0 +1,42 @@
+---
+title: DefIUT
+description: Plateforme de challenges de code et de cybersécurité style CTF, développée en équipe dans le cadre de la SAE 3.2.
+status: live
+technologies:
+  ["Vue.js", "Node.js", "Express", "PostgreSQL", "Docker", "Sequelize"]
+githubUrl: "https://gitlab.com/QQtin/defiut"
+image: "../../assets/defiut-screenshot-1.png"
+order: 1
+---
+
+import screenshot from "../../assets/defiut-screenshot-1.png";
+
+## À propos du projet
+
+<img src={screenshot.src} alt="Interface DefIUT" />
+
+DefIUT est une plateforme de challenges inspirée de LeetCode et des CTF (Capture The Flag), développée en équipe de 5 dans le cadre de la SAE 3.2 à l'IUT. Elle permet aux étudiants de s'affronter sur des défis de code et de cybersécurité, exécutés dans des environnements isolés via Docker.
+
+### Fonctionnalités
+
+- **Challenges de code** : Résolution de problèmes algorithmiques avec vérification automatique
+- **Challenges de cybersécurité** : Épreuves CTF exécutées dans des containers Docker isolés
+- **Authentification** : Système de connexion sécurisé avec JWT
+- **Interface moderne** : Frontend Vue.js fluide et réactif
+- **API documentée** : Documentation complète via le Swagger OpenAPI
+
+### Stack technologique
+
+- **Frontend** : Vue.js servi via Nginx en production
+- **Backend** : Node.js + Express
+- **Base de données** : PostgreSQL avec Sequelize comme ORM
+- **Conteneurisation** : Docker + Docker Compose (front, back, db)
+- **Tests** : Jest (backend) + collection Postman
+
+## Mon rôle
+
+Développé en équipe avec Quentin Legeay, Théau Lefranc, Jade Coutant et Gwenvaël Caouissin.
+
+## Résultat
+
+Une plateforme fonctionnelle déployable en une commande (`docker-compose up --build`), avec environnements de développement et production séparés.

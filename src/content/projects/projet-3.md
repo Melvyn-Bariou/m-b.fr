@@ -1,32 +1,29 @@
 ---
-title: Nom du Projet 3
-description: API REST robuste pour une plateforme e-commerce, incluant gestion des stocks, paiements Stripe et système de recommandations.
+title: API Sporttrack
+description: API REST développée avec Spring Boot pour suivre et enregistrer ses séances de sport.
 status: live
-technologies: ["Express", "MongoDB", "Stripe", "Docker"]
-apiDocUrl: "#"
+technologies: ["Spring Boot", "Java"]
 githubUrl: "#"
+order: 3
 ---
 
 ## À propos du projet
 
-API REST robuste pour une plateforme e-commerce, incluant gestion des stocks, paiements Stripe et système de recommandations.
+**Sporttrack** est une API REST développée en Java avec Spring Boot, permettant d'enregistrer et de consulter ses séances de sport avec des métriques détaillées comme la fréquence cardiaque, les points de performance et la durée.
 
 ### Fonctionnalités
 
-- **Gestion des stocks** : Suivi en temps réel des inventaires
-- **Intégration Stripe** : Paiements sécurisés et fiables
-- **Système de recommandations** : IA pour suggérer des produits pertinents
-- **API RESTful** : Structure claire et bien documentée
-- **Containerisation** : Déploiement facile avec Docker
+- **Gestion des séances** : Création, consultation et suppression de séances d'entraînement
+- **Métriques détaillées** : Enregistrement de la fréquence cardiaque, points de performance et durée
+- **API RESTful** : Endpoints clairs et structurés pour interagir avec les données
+- **Persistance des données** : Sauvegarde et historique des séances
 
 ### Stack technologique
 
-- **Framework** : Express.js
-- **Base de données** : MongoDB
-- **Paiements** : Stripe API
-- **Containerisation** : Docker
-- **Documentation** : Swagger/OpenAPI
+- **Framework** : Spring Boot
+- **Langage** : Java
+- **Architecture** : API REST
 
 ## Résultat
 
-Une API de commerce électronique complète, scalable et sécurisée.
+Une API fonctionnelle pour centraliser et consulter l'historique de ses entraînements avec des données physiologiques.

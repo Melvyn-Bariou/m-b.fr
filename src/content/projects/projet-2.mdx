@@ -1,0 +1,40 @@
+---
+title: Air Network Project
+description: Application de visualisation du réseau aérien mondial, construite sur Neo4j et déployée via un backend Express et un frontend React.
+status: live
+technologies: ["React", "Vite", "Express.js", "Neo4j", "MUI"]
+githubUrl: "https://gitlab.com/Melvyn_Bariou/air-network-project"
+image: "../../assets/air-network-screenshot-1.png"
+order: 2
+---
+
+import screenshot from "../../assets/air-network-screenshot-1.png";
+
+## À propos du projet
+
+<img src={screenshot.src} alt="Interface Air Network Project" />
+
+Air Network Project est une application de visualisation du réseau aérien mondial, réalisée dans le cadre du module **R5.A.10 — Nouveau paradigme de bases de données** (Neo4j). Elle permet d'explorer aéroports, compagnies aériennes, routes et avions à partir d'un graphe orienté, avec une interface web interactive pour l'analyse et les opérations CRUD.
+
+### Fonctionnalités
+
+- **Visualisation du réseau** : Exploration des aéroports, compagnies, routes et avions via un graphe Neo4j
+- **Calcul d'itinéraires** : Recherche du chemin le plus court entre deux aéroports
+- **Dashboard interactif** : Statistiques globales (nombre d'aéroports, routes, compagnies)
+- **Tableaux de données** : Interface CRUD complète via MUI DataTable
+- **API REST** : Endpoints pour aéroports, compagnies, routes, avions et analyses avancées
+
+### Stack technologique
+
+- **Frontend** : React + Vite + MUI (Material UI)
+- **Backend** : Node.js + Express
+- **Base de données** : Neo4j (base de données orientée graphe)
+- **Import des données** : Scripts Cypher + fichiers CSV
+
+## Architecture
+
+Le projet suit une architecture client/serveur classique avec une couche Neo4j pour la gestion du graphe. Les données (aéroports, routes, compagnies, avions) sont importées via des scripts Cypher et exposées via une API REST sur le port 4000, consommée par le frontend React sur le port 5173.
+
+## Résultat
+
+Une application fonctionnelle permettant d'analyser le réseau aérien mondial, avec des requêtes de graphe avancées (centralités, chemins, connexions) et une interface claire pour naviguer dans les données.
