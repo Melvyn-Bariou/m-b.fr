@@ -15,7 +15,7 @@ const projects = (await getCollection('projects'));
 	</head>
 	<body>
 		<Header />
-		<main>
+		<main style="padding-top: 64px;">
 			<section id="projects" class="section">
 				<div class="container">
 					<div class="reveal">
@@ -76,3 +76,13 @@ const projects = (await getCollection('projects'));
 		<Footer />
 	</body>
 </html>
+
+<script>
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) e.target.classList.add('visible');
+    });
+  }, { threshold: 0.12 });
+  reveals.forEach(el => observer.observe(el));
+</script>
