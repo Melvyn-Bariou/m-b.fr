@@ -14,6 +14,22 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
 <html lang="en">
 	<head>
 		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<style>
+			main {
+				--section-spacing: 120px;
+			}
+			main > * {
+				margin-bottom: var(--section-spacing);
+			}
+			main > *:last-child {
+				margin-bottom: 0;
+			}
+			@media (max-width: 720px) {
+				main {
+					--section-spacing: 80px;
+				}
+			}
+		</style>
 	</head>
 	<body>
 		<Header />

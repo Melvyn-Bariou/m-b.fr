@@ -30,20 +30,20 @@ const projects = (await getCollection('projects'));
 			.project-item {
 				border-radius: 12px;
 				padding: 1.5rem;
-				border: 1px solid rgb(var(--gray));
+				border: 1px solid var(--border);
 				transition: all 0.3s ease;
 			}
 			.project-item:hover {
-				border-color: rgb(var(--accent));
+				border-color: var(--accent);
 				box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
 			}
 			.project-title {
 				margin: 0 0 0.5rem 0;
 				font-size: 1.5rem;
-				color: rgb(var(--black));
+				color: var(--text);
 			}
 			.project-description {
-				color: rgb(var(--gray));
+				color: var(--text-muted);
 				margin: 0.5rem 0 1rem 0;
 				line-height: 1.6;
 			}
@@ -88,7 +88,7 @@ const projects = (await getCollection('projects'));
 				margin-top: 1rem;
 			}
 			.project-link {
-				color: rgb(var(--accent));
+				color: var(--accent);
 				text-decoration: none;
 				font-weight: 500;
 				transition: opacity 0.2s;

@@ -15,73 +15,146 @@ const posts = (await getCollection('blog')).sort(
 <!doctype html>
 <html lang="en">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title={`Blog - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 		<style>
 			main {
 				width: 960px;
+				margin: 0 auto;
 			}
-			ul {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 2rem;
-				list-style-type: none;
-				margin: 0;
-				padding: 0;
-			}
-			ul li {
-				width: calc(50% - 1rem);
-			}
-			ul li * {
-				text-decoration: none;
-				transition: 0.2s ease;
-			}
-			ul li:first-child {
-				width: 100%;
-				margin-bottom: 1rem;
+			.blog-header {
 				text-align: center;
+				margin: 5rem 0 4rem 0;
 			}
-			ul li:first-child img {
-				width: 100%;
+			.blog-header h1 {
+				font-family: "Syne", sans-serif;
+				font-size: 2.5rem;
+				margin: 0 0 1rem 0;
+				color: var(--text);
 			}
-			ul li:first-child .title {
-				font-size: 2.369rem;
+			.blog-header p {
+				font-size: 1.1rem;
+				color: var(--text-muted);
+				margin: 0;
 			}
-			ul li img {
-				margin-bottom: 0.5rem;
+			.posts-container {
+				display: grid;
+				gap: 3rem;
+			}
+			.post-card {
+				display: grid;
+				grid-template-columns: 1fr 2fr;
+				gap: 2.5rem;
+				padding: 2.5rem;
+				margin-bottom: 1rem;
+				background: var(--card-bg);
+				border: 1px solid var(--border);
 				border-radius: 12px;
+				transition: all 0.3s ease;
+				overflow: hidden;
 			}
-			ul li a {
-				display: block;
+			.post-card:hover {
+				border-color: var(--accent);
+				box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
 			}
-			.title {
+			.post-image {
+				width: 100%;
+				height: 220px;
+				overflow: hidden;
+				border-radius: 8px;
+			}
+			.post-image img {
+				width: 100%;
+				height: 100%;
+				object-fit: cover;
+				transition: transform 0.3s ease;
+			}
+			.post-card:hover .post-image img {
+				transform: scale(1.05);
+			}
+			.post-content {
+				display: flex;
+				flex-direction: column;
+				justify-content: space-between;
+				gap: 1.5rem;
+			}
+			.post-title {
+				font-family: "Syne", sans-serif;
+				font-size: 1.75rem;
 				margin: 0;
-				color: rgb(var(--black));
-				line-height: 1;
+				color: var(--text);
+				line-height: 1.3;
+				transition: color 0.2s ease;
 			}
-			.date {
+			.post-card:hover .post-title {
+				color: var(--accent);
+			}
+			.post-date {
+				font-size: 0.9rem;
+				color: var(--text-muted);
 				margin: 0;
-				color: rgb(var(--gray));
+				display: flex;
+				align-items: center;
+				gap: 0.5rem;
 			}
-			ul li a:hover h4,
-			ul li a:hover .date {
-				color: rgb(var(--accent));
+			.post-date::before {
+				content: "📅";
 			}
-			ul a:hover img {
-				box-shadow: var(--box-shadow);
+			.post-excerpt {
+				font-size: 1rem;
+				color: var(--text-muted);
+				line-height: 1.7;
+				margin: 0;
+				display: -webkit-box;
+				-webkit-line-clamp: 3;
+				-webkit-box-orient: vertical;
+				overflow: hidden;
+			}
+			.post-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				color: var(--accent);
+				font-weight: 600;
+				text-decoration: none;
+				transition: all 0.2s ease;
+				width: fit-content;
+			}
+			.post-link:hover {
+				gap: 0.75rem;
+			}
+			.post-link::after {
+				content: "→";
+			}
+			.empty-state {
+				text-align: center;
+				padding: 5rem 2rem;
+				color: var(--text-muted);
+			}
+			.empty-state h2 {
+				color: var(--text);
+				margin-bottom: 0.5rem;
 			}
 			@media (max-width: 720px) {
-				ul {
-					gap: 0.5em;
-				}
-				ul li {
+				main {
 					width: 100%;
-					text-align: center;
+					padding: 0 1rem;
 				}
-				ul li:first-child {
-					margin-bottom: 0;
+				.blog-header {
+					margin: 3rem 0 2.5rem 0;
 				}
-				ul li:first-child .title {
-					font-size: 1.563em;
+				.blog-header h1 {
+					font-size: 1.75rem;
+				}
+				.post-card {
+					grid-template-columns: 1fr;
+					gap: 1.5rem;
+					padding: 1.5rem;
+				}
+				.post-image {
+					height: 250px;
+				}
+				.post-title {
+					font-size: 1.35rem;
 				}
 			}
 		</style>
@@ -89,25 +162,43 @@ const posts = (await getCollection('blog')).sort(
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
+			<div class="blog-header">
+				<h1>Blog</h1>
+				<p>Des articles sur divers sujets : développement web, tutoriels, et autres. Bonne lecture !</p>
+			</div>
+
+			{posts.length > 0 ? (
+				<div class="posts-container">
+					{posts.map((post) => (
+						<article class="post-card">
+							<div class="post-image">
+								{post.data.heroImage ? (
+									<Image width={400} height={200} src={post.data.heroImage} alt={post.data.title} />
+								) : (
+									<div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--accent), rgba(37, 99, 235, 0.5)); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
+										📝
+									</div>
+								)}
+							</div>
+							<div class="post-content">
+								<div>
+									<h2 class="post-title">{post.data.title}</h2>
+									<p class="post-date">
 										<FormattedDate date={post.data.pubDate} />
 									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
+									<p class="post-excerpt">{post.data.description}</p>
+								</div>
+								<a href={`/blog/${post.id}/`} class="post-link">Lire plus</a>
+							</div>
+						</article>
+					))}
+				</div>
+			) : (
+				<div class="empty-state">
+					<h2>Aucun article pour le moment</h2>
+					<p>Revenez bientôt pour de nouveaux articles !</p>
+				</div>
+			)}
 		</main>
 		<Footer />
 	</body>
