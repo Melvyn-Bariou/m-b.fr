@@ -96,9 +96,6 @@ const posts = (await getCollection('blog')).sort(
 				align-items: center;
 				gap: 0.5rem;
 			}
-			.post-date::before {
-				content: "📅";
-			}
 			.post-excerpt {
 				font-size: 1rem;
 				color: var(--text-muted);
@@ -121,9 +118,6 @@ const posts = (await getCollection('blog')).sort(
 			}
 			.post-link:hover {
 				gap: 0.75rem;
-			}
-			.post-link::after {
-				content: "→";
 			}
 			.empty-state {
 				text-align: center;
@@ -184,11 +178,13 @@ const posts = (await getCollection('blog')).sort(
 								<div>
 									<h2 class="post-title">{post.data.title}</h2>
 									<p class="post-date">
+										<i class="bi bi-calendar-event-fill"></i>
 										<FormattedDate date={post.data.pubDate} />
 									</p>
 									<p class="post-excerpt">{post.data.description}</p>
 								</div>
-								<a href={`/blog/${post.id}/`} class="post-link">Lire plus</a>
+								<a href={`/blog/${post.id}/`} class="post-link">Lire plus <i class="bi bi-arrow-right" style="font-size: 1rem;"></i></a>
+
 							</div>
 						</article>
 					))}
