@@ -1,0 +1,147 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Experience from '../components/Experience.astro';
+import Projects from '../components/Projects.astro';
+import Stack from '../components/Stack.astro';
+import Contact from '../components/Contact.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<Hero />
+			<Projects />
+			<Experience />
+			<Stack />
+			<Contact />
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<script>
+	/* ── Theme toggle ───────────────────────────── */
+	const html = document.documentElement;
+	const themeBtn = document.getElementById('theme-btn');
+	
+	// Récupérer le thème sauvegardé ou utiliser 'light' par défaut
+	let currentTheme = localStorage.getItem('theme') || 'light';
+	
+	// Appliquer le thème au chargement
+	// Au chargement
+	if(themeBtn) {
+		themeBtn.innerHTML = currentTheme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+	}
+
+	// Au clic
+	if(themeBtn) {
+		themeBtn.addEventListener('click', () => {
+			currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+			html.setAttribute('data-theme', currentTheme);
+			themeBtn.innerHTML = currentTheme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+			localStorage.setItem('theme', currentTheme);
+		});
+	} else {
+		console.warn('Theme toggle button not found');
+	}
+
+	/* ── Lang toggle ────────────────────────────── */
+	const langBtn = document.getElementById('lang-btn');
+	let lang = 'FR'; // FR by default
+
+	if(langBtn) {
+		langBtn.addEventListener('click', () => {
+			lang = lang === 'FR' ? 'EN' : 'FR';
+			langBtn.textContent = lang === 'FR' ? 'EN' : 'FR';
+		});
+	} else {
+		console.warn('Lang toggle button not found');
+	}
+
+	/* ── Particle canvas ─────────────────────────── */
+	const canvas = document.getElementById('particle-canvas');
+	const ctx = canvas.getContext('2d');
+	let particles = [];
+	let W, H;
+
+	function resize() {
+	W = canvas.width = window.innerWidth;
+	H = canvas.height = window.innerHeight;
+	}
+	resize();
+	window.addEventListener('resize', () => { resize(); initParticles(); });
+
+	class Particle {
+	constructor() { this.reset(); }
+	reset() {
+		this.x = Math.random() * W;
+		this.y = Math.random() * H;
+		this.vx = (Math.random() - 0.5) * 0.4;
+		this.vy = (Math.random() - 0.5) * 0.4;
+		this.r = Math.random() * 1.5 + 0.5;
+		this.alpha = Math.random() * 0.5 + 0.1;
+	}
+	update() {
+		this.x += this.vx;
+		this.y += this.vy;
+		if (this.x < 0 || this.x > W) this.vx *= -1;
+		if (this.y < 0 || this.y > H) this.vy *= -1;
+	}
+	draw() {
+		ctx.beginPath();
+		ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+		ctx.fillStyle = `rgba(37,99,235,${this.alpha})`;
+		ctx.fill();
+	}
+	}
+
+	function initParticles() {
+	const count = Math.floor((W * H) / 14000);
+	particles = Array.from({ length: Math.min(count, 120) }, () => new Particle());
+	}
+	initParticles();
+
+	function drawConnections() {
+	for (let i = 0; i < particles.length; i++) {
+		for (let j = i + 1; j < particles.length; j++) {
+		const dx = particles[i].x - particles[j].x;
+		const dy = particles[i].y - particles[j].y;
+		const dist = Math.sqrt(dx * dx + dy * dy);
+		if (dist < 120) {
+			ctx.beginPath();
+			ctx.moveTo(particles[i].x, particles[i].y);
+			ctx.lineTo(particles[j].x, particles[j].y);
+			ctx.strokeStyle = `rgba(37,99,235,${0.08 * (1 - dist / 120)})`;
+			ctx.lineWidth = 0.8;
+			ctx.stroke();
+		}
+		}
+	}
+	}
+
+	function animate() {
+	ctx.clearRect(0, 0, W, H);
+	particles.forEach(p => { p.update(); p.draw(); });
+	drawConnections();
+	requestAnimationFrame(animate);
+	}
+	animate();
+
+	/* ── Scroll reveal ───────────────────────────── */
+	const reveals = document.querySelectorAll('.reveal');
+	const observer = new IntersectionObserver((entries) => {
+	entries.forEach(e => {
+		if (e.isIntersecting) { e.target.classList.add('visible'); }
+	});
+	}, { threshold: 0.12 });
+	reveals.forEach(el => observer.observe(el));
+</script>

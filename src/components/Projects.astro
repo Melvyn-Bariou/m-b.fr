@@ -1,0 +1,68 @@
+---
+import { getCollection } from 'astro:content';
+
+const projects = await getCollection('projects');
+---
+
+<section id="projects" class="section">
+  <div class="container">
+    <div class="reveal">
+      <p class="section-label">Réalisations</p>
+      <h2 class="section-title">Mes derniers projets</h2>
+    </div>
+    <div class="projects-grid">
+      {projects.map((project, index) => (
+        <div class="project-card reveal" style={`transition-delay:${index * 0.05}s`}>
+          <div class="project-img">
+            <span>Capture du projet</span>
+            <div class="project-img-overlay"></div>
+            <span class={`project-status status-${project.data.status}`}>
+              {project.data.status === 'live' && 'Live'}
+              {project.data.status === 'wip' && 'En cours'}
+              {project.data.status === 'archived' && 'Archivé'}
+            </span>
+          </div>
+          <div class="project-body">
+            <h3 class="project-title">{project.data.title}</h3>
+            <p class="project-desc">{project.data.description}</p>
+            <div class="project-stack">
+              {project.data.technologies.map((tech) => (
+                <span class="tech-tag">{tech}</span>
+              ))}
+            </div>
+          </div>
+          <div class="project-links">
+            {project.data.demoUrl && project.data.demoUrl !== '#' && (
+              <a href={project.data.demoUrl} class="project-link">
+                <i class="bi bi-box-arrow-up-right" style="font-size: 1rem;"></i>
+                Voir le site
+              </a>
+            )}
+            {project.data.apiDocUrl && project.data.apiDocUrl !== '#' && (
+              <a href={project.data.apiDocUrl} class="project-link">
+                <i class="bi bi-box-arrow-up-right" style="font-size: 1rem;"></i>
+                Doc API
+              </a>
+            )}
+            {project.data.githubUrl && project.data.githubUrl !== '#' && (
+              <a href={project.data.githubUrl} class="project-link">
+                <i class="bi bi-github" style="font-size: 1rem;"></i>
+                GitHub
+              </a>
+            )}
+            <a href={`/projects/${project.id}/`} class="project-link">
+              <i class="bi bi-arrow-right" style="font-size: 1rem;"></i>
+              Détails
+            </a>
+          </div>
+        </div>
+      ))}
+    </div>
+    <div class="projects-cta reveal">
+      <a href="/projects/" class="btn btn-secondary">
+        Voir tous mes projets
+        <i class="bi bi-arrow-right" style="font-size: 1rem;"></i>
+      </a>
+    </div>
+  </div>
+</section>

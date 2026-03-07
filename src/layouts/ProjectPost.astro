@@ -1,0 +1,207 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	status: 'live' | 'wip' | 'archived';
+	technologies: string[];
+	demoUrl?: string;
+	githubUrl?: string;
+	apiDocUrl?: string;
+}
+
+const { title, description, status, technologies, demoUrl, githubUrl, apiDocUrl } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<BaseHead title={title} description={description} />
+		<style>
+			main {
+				width: 760px;
+				margin: 0 auto;
+			}
+			.project-header {
+				margin: 2rem 0 3rem 0;
+			}
+			.project-title {
+				margin: 0 0 1rem 0;
+				font-size: 2.5rem;
+				color: rgb(var(--black));
+			}
+			.project-description {
+				font-size: 1.1rem;
+				color: rgb(var(--gray));
+				line-height: 1.8;
+				margin: 0 0 2rem 0;
+			}
+			.project-meta {
+				display: flex;
+				gap: 2rem;
+				margin: 2rem 0;
+				flex-wrap: wrap;
+				align-items: center;
+			}
+			.project-status {
+				display: inline-block;
+				padding: 0.5rem 1rem;
+				border-radius: 4px;
+				font-size: 0.9rem;
+				font-weight: 600;
+			}
+			.status-live {
+				background: rgba(34, 197, 94, 0.1);
+				color: rgb(22, 163, 74);
+			}
+			.status-wip {
+				background: rgba(235, 161, 37, 0.1);
+				color: rgb(180, 83, 9);
+			}
+			.status-archived {
+				background: rgba(107, 114, 128, 0.1);
+				color: rgb(75, 85, 99);
+			}
+			.tech-stack {
+				display: flex;
+				gap: 0.75rem;
+				flex-wrap: wrap;
+			}
+			.tech-badge {
+				display: inline-block;
+				padding: 0.35rem 0.85rem;
+				background: rgb(var(--accent));
+				color: white;
+				border-radius: 20px;
+				font-size: 0.9rem;
+				font-weight: 500;
+			}
+			.project-links {
+				display: flex;
+				gap: 1.5rem;
+				margin: 2rem 0;
+				flex-wrap: wrap;
+			}
+			.project-link {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				padding: 0.75rem 1.5rem;
+				background: rgb(var(--accent));
+				color: white;
+				text-decoration: none;
+				border-radius: 8px;
+				font-weight: 500;
+				transition: opacity 0.2s;
+			}
+			.project-link:hover {
+				opacity: 0.9;
+			}
+			.back-link {
+				display: inline-block;
+				margin-bottom: 2rem;
+				color: rgb(var(--accent));
+				text-decoration: none;
+				font-weight: 500;
+			}
+			.back-link:hover {
+				text-decoration: underline;
+			}
+			.content {
+				font-size: 1rem;
+				line-height: 1.8;
+				color: rgb(var(--black));
+			}
+			.content h2 {
+				margin: 2rem 0 1rem 0;
+				font-size: 1.5rem;
+				color: rgb(var(--black));
+			}
+			.content h3 {
+				margin: 1.5rem 0 0.75rem 0;
+				font-size: 1.25rem;
+				color: rgb(var(--black));
+			}
+			.content ul,
+			.content ol {
+				margin: 1rem 0 1rem 2rem;
+			}
+			.content li {
+				margin: 0.5rem 0;
+			}
+			@media (max-width: 720px) {
+				main {
+					width: 100%;
+					padding: 1rem;
+				}
+				.project-title {
+					font-size: 1.75rem;
+				}
+				.project-meta {
+					flex-direction: column;
+					align-items: flex-start;
+					gap: 1rem;
+				}
+			}
+		</style>
+	</head>
+	<body>
+		<Header />
+		<main>
+			<a href="/projects/" class="back-link">← Tous les projets</a>
+			
+			<article>
+				<header class="project-header">
+					<h1 class="project-title">{title}</h1>
+					<p class="project-description">{description}</p>
+
+					<div class="project-meta">
+						<span class={`project-status status-${status}`}>
+							{status === 'live' && 'En production'}
+							{status === 'wip' && 'En cours'}
+							{status === 'archived' && 'Archivé'}
+						</span>
+
+						<div class="tech-stack">
+							{technologies.map((tech) => (
+								<span class="tech-badge">{tech}</span>
+							))}
+						</div>
+					</div>
+
+					{(demoUrl || githubUrl || apiDocUrl) && (
+						<div class="project-links">
+							{demoUrl && (
+								<a href={demoUrl} class="project-link" target="_blank" rel="noopener noreferrer">
+									<i class="bi bi-box-arrow-up-right"></i>
+									Voir la démo
+								</a>
+							)}
+							{apiDocUrl && (
+								<a href={apiDocUrl} class="project-link" target="_blank" rel="noopener noreferrer">
+									<i class="bi bi-file-text"></i>
+									Documentation API
+								</a>
+							)}
+							{githubUrl && (
+								<a href={githubUrl} class="project-link" target="_blank" rel="noopener noreferrer">
+									<i class="bi bi-github"></i>
+									GitHub
+								</a>
+							)}
+						</div>
+					)}
+				</header>
+
+				<div class="content">
+					<slot />
+				</div>
+			</article>
+		</main>
+		<Footer />
+	</body>
+</html>
