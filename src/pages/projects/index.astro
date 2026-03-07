@@ -5,82 +5,230 @@ import Header from '../../components/Header.astro';
 import { getCollection } from 'astro:content';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
-const projects = (await getCollection('projects'));
+const projects = (await getCollection('projects'))
+  .sort((a, b) => (a.data.order ?? 99) - (b.data.order ?? 99));
 ---
 
 <!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={`Projets - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-	</head>
-	<body>
-		<Header />
-		<main style="padding-top: 64px;">
-			<section id="projects" class="section">
-				<div class="container">
-					<div class="reveal">
-						<p class="section-label">Réalisations</p>
-						<h2 class="section-title">Tous mes projets</h2>
-					</div>
-					<div class="projects-grid">
-						{projects.map((project, index) => (
-							<div class="project-card reveal" style={`transition-delay:${index * 0.05}s`}>
-								<div class="project-img">
+<html lang="fr">
+  <head>
+    <BaseHead title={`Projets - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+    <style>
+      main {
+        padding-top: 64px;
+      }
 
-									{project.data.image ? (
-                                    <img src={project.data.image.src} alt={project.data.title} style="width:100%;height:100%;object-fit:cover;" />
-                                    ) : (
-                                    <span>Capture du projet</span>
-                                    )}
-									
-                                    <div class="project-img-overlay"></div>
-									<span class={`project-status status-${project.data.status}`}>
-										{project.data.status === 'live' && 'Live'}
-										{project.data.status === 'wip' && 'En cours'}
-										{project.data.status === 'archived' && 'Archivé'}
-									</span>
-								</div>
-								<div class="project-body">
-									<h3 class="project-title">{project.data.title}</h3>
-									<p class="project-desc">{project.data.description}</p>
-									<div class="project-stack">
-										{project.data.technologies.map((tech) => (
-											<span class="tech-tag">{tech}</span>
-										))}
-									</div>
-								</div>
-								<div class="project-links">
-									{project.data.demoUrl && project.data.demoUrl !== '#' && (
-										<a href={project.data.demoUrl} class="project-link">
-											<i class="bi bi-box-arrow-up-right" style="font-size: 1rem;"></i>
-											Voir le site
-										</a>
-									)}
-									{project.data.apiDocUrl && project.data.apiDocUrl !== '#' && (
-										<a href={project.data.apiDocUrl} class="project-link">
-											<i class="bi bi-box-arrow-up-right" style="font-size: 1rem;"></i>
-											Doc API
-										</a>
-									)}
-									{project.data.githubUrl && project.data.githubUrl !== '#' && (
-										<a href={project.data.githubUrl} class="project-link">
-											<i class="bi bi-github" style="font-size: 1rem;"></i>
-											GitHub
-										</a>
-									)}
-									<a href={`/projects/${project.id}/`} class="project-link">
-										<i class="bi bi-arrow-right" style="font-size: 1rem;"></i>
-										Détails
-									</a>
-								</div>
-							</div>
-						))}
-					</div>
-				</div>
-			</section>
-		</main>
-		<Footer />
-	</body>
+      .projects-wrap {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 64px 24px 96px;
+      }
+
+      .projects-header {
+        margin-bottom: 56px;
+      }
+
+      .projects-list {
+        display: flex;
+        flex-direction: column;
+        gap: 80px;
+      }
+
+      /* ── Project item ── */
+      .project-item {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        align-items: start;
+      }
+
+      .project-item:nth-child(even) .project-item-img {
+        order: 2;
+      }
+
+      .project-item:nth-child(even) .project-item-content {
+        order: 1;
+      }
+
+      /* ── Image ── */
+      .project-item-img {
+        position: relative;
+        border-radius: var(--radius);
+        overflow: hidden;
+        border: 1px solid var(--border);
+        aspect-ratio: 16/10;
+        background: var(--bg3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: var(--text-muted);
+        font-size: 0.85rem;
+      }
+
+      .project-item-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+      }
+
+      .project-item-status {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        padding: 4px 10px;
+        border-radius: 999px;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+      }
+
+      .status-live { background: rgba(34,197,94,0.15); color: #22C55E; }
+      .status-wip { background: rgba(245,158,11,0.15); color: #F59E0B; }
+      .status-archived { background: rgba(107,114,128,0.15); color: #9CA3AF; }
+
+      /* ── Content ── */
+      .project-item-content {
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+        padding: 8px 0;
+      }
+
+      .project-item-number {
+        font-family: 'Syne', sans-serif;
+        font-size: 0.72rem;
+        font-weight: 700;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--accent);
+      }
+
+      .project-item-title {
+        font-size: 1.5rem;
+        font-weight: 800;
+        letter-spacing: -0.02em;
+        color: var(--text);
+        line-height: 1.2;
+      }
+
+      .project-item-desc {
+        font-size: 0.95rem;
+        color: var(--text-muted);
+        line-height: 1.75;
+      }
+
+      .project-item-stack {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+
+      .project-item-links {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        margin-top: 4px;
+      }
+
+      .project-item-divider {
+        height: 1px;
+        background: var(--border);
+        margin: 0;
+      }
+
+      /* ── Responsive ── */
+      @media (max-width: 768px) {
+        .project-item {
+          grid-template-columns: 1fr;
+          gap: 24px;
+        }
+
+        .project-item:nth-child(even) .project-item-img,
+        .project-item:nth-child(even) .project-item-content {
+          order: unset;
+        }
+
+        .projects-list {
+          gap: 56px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <Header />
+    <main>
+      <div class="projects-wrap">
+
+        <header class="projects-header reveal">
+          <p class="section-label">Réalisations</p>
+          <h1 class="section-title" style="margin-bottom: 0;">Tous mes projets</h1>
+        </header>
+
+        <div class="projects-list">
+          {projects.map((project, index) => (
+            <div>
+              <div class="project-item reveal" style={`transition-delay:${index * 0.08}s`}>
+
+                <div class="project-item-img">
+                  {project.data.image ? (
+                    <img src={project.data.image.src} alt={project.data.title} />
+                  ) : (
+                    <span>Capture du projet</span>
+                  )}
+                  <span class={`project-item-status status-${project.data.status}`}>
+                    {project.data.status === 'live' && 'Live'}
+                    {project.data.status === 'wip' && 'En cours'}
+                    {project.data.status === 'archived' && 'Archivé'}
+                  </span>
+                </div>
+
+                <div class="project-item-content">
+                  <span class="project-item-number">Projet {String(index + 1).padStart(2, '0')}</span>
+                  <h2 class="project-item-title">{project.data.title}</h2>
+                  <p class="project-item-desc">{project.data.description}</p>
+                  <div class="project-item-stack">
+                    {project.data.technologies.map((tech) => (
+                      <span class="tech-tag">{tech}</span>
+                    ))}
+                  </div>
+                  <div class="project-item-links">
+                    {project.data.demoUrl && project.data.demoUrl !== '#' && (
+                      <a href={project.data.demoUrl} class="project-link">
+                        <i class="bi bi-box-arrow-up-right"></i>
+                        Voir le site
+                      </a>
+                    )}
+                    {project.data.apiDocUrl && project.data.apiDocUrl !== '#' && (
+                      <a href={project.data.apiDocUrl} class="project-link">
+                        <i class="bi bi-file-text"></i>
+                        Doc API
+                      </a>
+                    )}
+                    {project.data.githubUrl && project.data.githubUrl !== '#' && (
+                      <a href={project.data.githubUrl} class="project-link">
+                        <i class="bi bi-github"></i>
+                        GitHub
+                      </a>
+                    )}
+                    <a href={`/projects/${project.id}/`} class="project-link">
+                      <i class="bi bi-arrow-right"></i>
+                      Détails
+                    </a>
+                  </div>
+                </div>
+
+              </div>
+              {index < projects.length - 1 && <div class="project-item-divider" style="margin-top: 80px;"></div>}
+            </div>
+          ))}
+        </div>
+
+      </div>
+    </main>
+    <Footer />
+  </body>
 </html>
 
 <script>

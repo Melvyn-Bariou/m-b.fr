@@ -1,201 +1,261 @@
 ---
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import FormattedDate from '../../components/FormattedDate.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+const posts = (await getCollection('blog'))
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
 <!doctype html>
-<html lang="en">
-	<head>
-		<BaseHead title={`Blog - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-				margin: 0 auto;
-			}
-			.blog-header {
-				text-align: center;
-				margin: 5rem 0 4rem 0;
-			}
-			.blog-header h1 {
-				font-family: "Syne", sans-serif;
-				font-size: 2.5rem;
-				margin: 0 0 1rem 0;
-				color: var(--text);
-			}
-			.blog-header p {
-				font-size: 1.1rem;
-				color: var(--text-muted);
-				margin: 0;
-			}
-			.posts-container {
-				display: grid;
-				gap: 3rem;
-			}
-			.post-card {
-				display: grid;
-				grid-template-columns: 1fr 2fr;
-				gap: 2.5rem;
-				padding: 2.5rem;
-				margin-bottom: 1rem;
-				background: var(--card-bg);
-				border: 1px solid var(--border);
-				border-radius: 12px;
-				transition: all 0.3s ease;
-				overflow: hidden;
-			}
-			.post-card:hover {
-				border-color: var(--accent);
-				box-shadow: 0 8px 24px rgba(37, 99, 235, 0.12);
-			}
-			.post-image {
-				width: 100%;
-				height: 220px;
-				overflow: hidden;
-				border-radius: 8px;
-			}
-			.post-image img {
-				width: 100%;
-				height: 100%;
-				object-fit: cover;
-				transition: transform 0.3s ease;
-			}
-			.post-card:hover .post-image img {
-				transform: scale(1.05);
-			}
-			.post-content {
-				display: flex;
-				flex-direction: column;
-				justify-content: space-between;
-				gap: 1.5rem;
-			}
-			.post-title {
-				font-family: "Syne", sans-serif;
-				font-size: 1.75rem;
-				margin: 0;
-				color: var(--text);
-				line-height: 1.3;
-				transition: color 0.2s ease;
-			}
-			.post-card:hover .post-title {
-				color: var(--accent);
-			}
-			.post-date {
-				font-size: 0.9rem;
-				color: var(--text-muted);
-				margin: 0;
-				display: flex;
-				align-items: center;
-				gap: 0.5rem;
-			}
-			.post-excerpt {
-				font-size: 1rem;
-				color: var(--text-muted);
-				line-height: 1.7;
-				margin: 0;
-				display: -webkit-box;
-				-webkit-line-clamp: 3;
-				-webkit-box-orient: vertical;
-				overflow: hidden;
-			}
-			.post-link {
-				display: inline-flex;
-				align-items: center;
-				gap: 0.5rem;
-				color: var(--accent);
-				font-weight: 600;
-				text-decoration: none;
-				transition: all 0.2s ease;
-				width: fit-content;
-			}
-			.post-link:hover {
-				gap: 0.75rem;
-			}
-			.empty-state {
-				text-align: center;
-				padding: 5rem 2rem;
-				color: var(--text-muted);
-			}
-			.empty-state h2 {
-				color: var(--text);
-				margin-bottom: 0.5rem;
-			}
-			@media (max-width: 720px) {
-				main {
-					width: 100%;
-					padding: 0 1rem;
-				}
-				.blog-header {
-					margin: 3rem 0 2.5rem 0;
-				}
-				.blog-header h1 {
-					font-size: 1.75rem;
-				}
-				.post-card {
-					grid-template-columns: 1fr;
-					gap: 1.5rem;
-					padding: 1.5rem;
-				}
-				.post-image {
-					height: 250px;
-				}
-				.post-title {
-					font-size: 1.35rem;
-				}
-			}
-		</style>
-	</head>
-	<body>
-		<Header />
-		<main>
-			<div class="blog-header">
-				<h1>Blog</h1>
-				<p>Des articles sur divers sujets : développement web, tutoriels, et autres. Bonne lecture !</p>
-			</div>
+<html lang="fr">
+<head>
+  <BaseHead title={`Blog - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
 
-			{posts.length > 0 ? (
-				<div class="posts-container">
-					{posts.map((post) => (
-						<article class="post-card">
-							<div class="post-image">
-								{post.data.heroImage ? (
-									<Image width={400} height={200} src={post.data.heroImage} alt={post.data.title} />
-								) : (
-									<div style="width: 100%; height: 100%; background: linear-gradient(135deg, var(--accent), rgba(37, 99, 235, 0.5)); display: flex; align-items: center; justify-content: center; font-size: 3rem;">
-										📝
-									</div>
-								)}
-							</div>
-							<div class="post-content">
-								<div>
-									<h2 class="post-title">{post.data.title}</h2>
-									<p class="post-date">
-										<i class="bi bi-calendar-event-fill"></i>
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-									<p class="post-excerpt">{post.data.description}</p>
-								</div>
-								<a href={`/blog/${post.id}/`} class="post-link">Lire plus <i class="bi bi-arrow-right" style="font-size: 1rem;"></i></a>
+  <style>
+    main {
+      padding-top: 64px;
+    }
 
-							</div>
-						</article>
-					))}
-				</div>
-			) : (
-				<div class="empty-state">
-					<h2>Aucun article pour le moment</h2>
-					<p>Revenez bientôt pour de nouveaux articles !</p>
-				</div>
-			)}
-		</main>
-		<Footer />
-	</body>
+    .blog-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 64px 24px 96px;
+    }
+
+    .blog-header {
+      margin-bottom: 56px;
+    }
+
+    .posts-list {
+      display: flex;
+      flex-direction: column;
+      gap: 80px;
+    }
+
+    /* ── Post item ── */
+
+    .post-item {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 48px;
+      align-items: start;
+    }
+
+    .post-item:nth-child(even) .post-item-img {
+      order: 2;
+    }
+
+    .post-item:nth-child(even) .post-item-content {
+      order: 1;
+    }
+
+    /* ── Image ── */
+
+    .post-item-img {
+      position: relative;
+      border-radius: var(--radius);
+      overflow: hidden;
+      border: 1px solid var(--border);
+      aspect-ratio: 16/10;
+      background: var(--bg3);
+    }
+
+    .post-item-img img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ── Content ── */
+
+    .post-item-content {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 8px 0;
+    }
+
+    .post-item-number {
+      font-family: 'Syne', sans-serif;
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .post-item-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .post-item-date {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .post-item-desc {
+      font-size: 0.95rem;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+
+    .post-item-links {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+
+    .post-item-divider {
+      height: 1px;
+      background: var(--border);
+      margin: 0;
+    }
+
+    /* ── Responsive ── */
+
+    @media (max-width: 768px) {
+
+      .post-item {
+        grid-template-columns: 1fr;
+        gap: 24px;
+      }
+
+      .post-item:nth-child(even) .post-item-img,
+      .post-item:nth-child(even) .post-item-content {
+        order: unset;
+      }
+
+      .posts-list {
+        gap: 56px;
+      }
+
+    }
+  </style>
+
+</head>
+
+<body>
+
+<Header />
+
+<main>
+
+  <div class="blog-wrap">
+
+    <header class="blog-header reveal">
+      <p class="section-label">Articles</p>
+      <h1 class="section-title" style="margin-bottom:0;">Blog</h1>
+    </header>
+
+    {posts.length > 0 ? (
+
+      <div class="posts-list">
+
+        {posts.map((post, index) => (
+
+          <div>
+
+            <div class="post-item reveal" style={`transition-delay:${index * 0.08}s`}>
+
+              <div class="post-item-img">
+
+                {post.data.heroImage ? (
+                  <Image
+                    src={post.data.heroImage}
+                    alt={post.data.title}
+                    width={800}
+                    height={500}
+                  />
+                ) : (
+                  <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--text-muted)">
+                    📝
+                  </div>
+                )}
+
+              </div>
+
+              <div class="post-item-content">
+
+                <span class="post-item-number">
+                  Article {String(index + 1).padStart(2, '0')}
+                </span>
+
+                <h2 class="post-item-title">{post.data.title}</h2>
+
+                <p class="post-item-date">
+                  <i class="bi bi-calendar-event"></i>
+                  <FormattedDate date={post.data.pubDate} />
+                </p>
+
+                <p class="post-item-desc">
+                  {post.data.description}
+                </p>
+
+                <div class="post-item-links">
+
+                  <a href={`/blog/${post.id}/`} class="project-link">
+                    <i class="bi bi-arrow-right"></i>
+                    Lire l'article
+                  </a>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            {index < posts.length - 1 && (
+              <div class="post-item-divider" style="margin-top:80px;"></div>
+            )}
+
+          </div>
+
+        ))}
+
+      </div>
+
+    ) : (
+
+      <div style="text-align:center;color:var(--text-muted);padding:4rem 0;">
+        <h2>Aucun article pour le moment</h2>
+        <p>Revenez bientôt pour de nouveaux contenus.</p>
+      </div>
+
+    )}
+
+  </div>
+
+</main>
+
+<Footer />
+
+</body>
 </html>
+
+<script>
+const reveals = document.querySelectorAll('.reveal');
+
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      e.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.12 });
+
+reveals.forEach(el => observer.observe(el));
+</script>
