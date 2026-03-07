@@ -22,3 +22,42 @@ import HeaderLink from './HeaderLink.astro';
 		</div>
 	</nav>
 </header>
+
+<script is:inline>
+	/* ── Theme toggle ───────────────────────────── */
+	const html = document.documentElement;
+	const themeBtn = document.getElementById('theme-btn');
+	
+	// Récupérer le thème sauvegardé ou utiliser 'light' par défaut
+	let currentTheme = localStorage.getItem('theme') || 'light';
+	
+	// Appliquer le thème au chargement
+	if(themeBtn) {
+		themeBtn.innerHTML = currentTheme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+	}
+
+	// Au clic
+	if(themeBtn) {
+		themeBtn.addEventListener('click', () => {
+			currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
+			html.setAttribute('data-theme', currentTheme);
+			themeBtn.innerHTML = currentTheme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
+			localStorage.setItem('theme', currentTheme);
+		});
+	} else {
+		console.warn('Theme toggle button not found');
+	}
+
+	/* ── Lang toggle ────────────────────────────── */
+	const langBtn = document.getElementById('lang-btn');
+	let lang = 'FR'; // FR by default
+
+	if(langBtn) {
+		langBtn.addEventListener('click', () => {
+			lang = lang === 'FR' ? 'EN' : 'FR';
+			langBtn.textContent = lang === 'FR' ? 'EN' : 'FR';
+		});
+	} else {
+		console.warn('Lang toggle button not found');
+	}
+</script>

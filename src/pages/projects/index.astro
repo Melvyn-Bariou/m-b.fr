@@ -12,141 +12,65 @@ const projects = (await getCollection('projects'));
 <html lang="en">
 	<head>
 		<BaseHead title={`Projets - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
-		<style>
-			main {
-				width: 960px;
-			}
-			section {
-				margin: 3rem 0;
-			}
-			.projects-list {
-				display: grid;
-				grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-				gap: 2rem;
-				list-style: none;
-				margin: 0;
-				padding: 0;
-			}
-			.project-item {
-				border-radius: 12px;
-				padding: 1.5rem;
-				border: 1px solid var(--border);
-				transition: all 0.3s ease;
-			}
-			.project-item:hover {
-				border-color: var(--accent);
-				box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
-			}
-			.project-title {
-				margin: 0 0 0.5rem 0;
-				font-size: 1.5rem;
-				color: var(--text);
-			}
-			.project-description {
-				color: var(--text-muted);
-				margin: 0.5rem 0 1rem 0;
-				line-height: 1.6;
-			}
-			.project-tech {
-				display: flex;
-				flex-wrap: wrap;
-				gap: 0.5rem;
-				margin: 1rem 0;
-			}
-			.tech-badge {
-				display: inline-block;
-				padding: 0.25rem 0.75rem;
-				background: rgb(var(--accent));
-				color: white;
-				border-radius: 20px;
-				font-size: 0.85rem;
-				font-weight: 500;
-			}
-			.project-status {
-				display: inline-block;
-				padding: 0.25rem 0.75rem;
-				border-radius: 4px;
-				font-size: 0.85rem;
-				font-weight: 600;
-				margin-bottom: 1rem;
-			}
-			.status-live {
-				background: rgba(34, 197, 94, 0.1);
-				color: rgb(22, 163, 74);
-			}
-			.status-wip {
-				background: rgba(235, 161, 37, 0.1);
-				color: rgb(180, 83, 9);
-			}
-			.status-archived {
-				background: rgba(107, 114, 128, 0.1);
-				color: rgb(75, 85, 99);
-			}
-			.project-links {
-				display: flex;
-				gap: 1rem;
-				margin-top: 1rem;
-			}
-			.project-link {
-				color: var(--accent);
-				text-decoration: none;
-				font-weight: 500;
-				transition: opacity 0.2s;
-			}
-			.project-link:hover {
-				opacity: 0.7;
-			}
-			@media (max-width: 720px) {
-				main {
-					width: 100%;
-				}
-				.projects-list {
-					grid-template-columns: 1fr;
-				}
-			}
-		</style>
 	</head>
 	<body>
 		<Header />
 		<main>
-			<section>
-				<h1>Mes Projets</h1>
-				<ul class="projects-list">
-					{
-						projects.map((project) => (
-							<li class="project-item">
-								<span class={`project-status status-${project.data.status}`}>
-									{project.data.status === 'live' && 'En production'}
-									{project.data.status === 'wip' && 'En cours'}
-									{project.data.status === 'archived' && 'Archivé'}
-								</span>
-								<h3 class="project-title">
-									<a href={`/projects/${project.id}/`} style="color: inherit; text-decoration: none;">
-										{project.data.title}
-									</a>
-								</h3>
-								<p class="project-description">{project.data.description}</p>
-								<div class="project-tech">
-									{project.data.technologies.map((tech) => (
-										<span class="tech-badge">{tech}</span>
-									))}
+			<section id="projects" class="section">
+				<div class="container">
+					<div class="reveal">
+						<p class="section-label">Réalisations</p>
+						<h2 class="section-title">Tous mes projets</h2>
+					</div>
+					<div class="projects-grid">
+						{projects.map((project, index) => (
+							<div class="project-card reveal" style={`transition-delay:${index * 0.05}s`}>
+								<div class="project-img">
+									<span>Capture du projet</span>
+									<div class="project-img-overlay"></div>
+									<span class={`project-status status-${project.data.status}`}>
+										{project.data.status === 'live' && 'Live'}
+										{project.data.status === 'wip' && 'En cours'}
+										{project.data.status === 'archived' && 'Archivé'}
+									</span>
+								</div>
+								<div class="project-body">
+									<h3 class="project-title">{project.data.title}</h3>
+									<p class="project-desc">{project.data.description}</p>
+									<div class="project-stack">
+										{project.data.technologies.map((tech) => (
+											<span class="tech-tag">{tech}</span>
+										))}
+									</div>
 								</div>
 								<div class="project-links">
-									{project.data.demoUrl && (
-										<a href={project.data.demoUrl} class="project-link">Voir la démo</a>
+									{project.data.demoUrl && project.data.demoUrl !== '#' && (
+										<a href={project.data.demoUrl} class="project-link">
+											<i class="bi bi-box-arrow-up-right" style="font-size: 1rem;"></i>
+											Voir le site
+										</a>
 									)}
-									{project.data.apiDocUrl && (
-										<a href={project.data.apiDocUrl} class="project-link">Doc API</a>
+									{project.data.apiDocUrl && project.data.apiDocUrl !== '#' && (
+										<a href={project.data.apiDocUrl} class="project-link">
+											<i class="bi bi-box-arrow-up-right" style="font-size: 1rem;"></i>
+											Doc API
+										</a>
 									)}
-									{project.data.githubUrl && (
-										<a href={project.data.githubUrl} class="project-link">GitHub</a>
+									{project.data.githubUrl && project.data.githubUrl !== '#' && (
+										<a href={project.data.githubUrl} class="project-link">
+											<i class="bi bi-github" style="font-size: 1rem;"></i>
+											GitHub
+										</a>
 									)}
-									<a href={`/projects/${project.id}/`} class="project-link">Détails →</a>
+									<a href={`/projects/${project.id}/`} class="project-link">
+										<i class="bi bi-arrow-right" style="font-size: 1rem;"></i>
+										Détails
+									</a>
 								</div>
-							</li>
-						))
-					}
-				</ul>
+							</div>
+						))}
+					</div>
+				</div>
 			</section>
 		</main>
 		<Footer />
