@@ -1,0 +1,48 @@
+---
+import { render } from 'astro:content';
+import { LANGS, getLang, localizePath } from '../../../i18n';
+import PostLayout from '../../../layouts/PostLayout.astro';
+import { formatDate, getPosts, slugOf, translationPaths } from '../../../lib/content';
+
+export async function getStaticPaths() {
+  const paths = await Promise.all(
+    LANGS.map(async (lang) =>
+      (await getPosts(lang)).map((post) => ({
+        params: { lang: lang === 'fr' ? undefined : lang, slug: slugOf(post) },
+        props: { post },
+      })),
+    ),
+  );
+  return paths.flat();
+}
+
+const { post } = Astro.props;
+const lang = getLang(Astro.url);
+const { Content } = await render(post);
+const { title, description, pubDate, updatedDate, heroImage } = post.data;
+const alternates = await translationPaths('blog', slugOf(post));
+const t = {
+  fr: { back: 'Retour au blog', updated: 'Mis à jour le' },
+  en: { back: 'Back to the blog', updated: 'Updated on' },
+}[lang];
+---
+
+<PostLayout
+  title={title}
+  description={description}
+  backHref={localizePath('/blog', lang)}
+  backLabel={t.back}
+  kicker={formatDate(pubDate, lang, 'long')}
+  datetime={pubDate.toISOString()}
+  image={heroImage}
+  alternates={alternates}
+>
+  <Content />
+  {
+    updatedDate && (
+      <p slot="after" class="mt-14 border-t border-line pt-6 text-sm text-muted">
+        {t.updated} {formatDate(updatedDate, lang, 'long')}
+      </p>
+    )
+  }
+</PostLayout>

@@ -1,0 +1,37 @@
+---
+title: Air Network Project
+description: A visualization of the global air network, built on Neo4j with an Express backend and a React frontend.
+status: live
+technologies: ["React", "Vite", "Express.js", "Neo4j", "MUI"]
+githubUrl: "https://gitlab.com/Melvyn_Bariou/air-network-project"
+image: "../../../assets/air-network-screenshot-1.png"
+order: 4
+featured: true
+---
+
+## About the project
+
+Air Network Project is a visualization of the global air network, built for the **R5.A.10 — New database paradigm** module (Neo4j). It lets you explore airports, airlines, routes and aircraft from a directed graph, with an interactive web interface for analysis and CRUD operations.
+
+### Features
+
+- **Network exploration**: airports, airlines, routes and aircraft through a Neo4j graph
+- **Route finding**: shortest path between two airports
+- **Interactive dashboard**: global statistics (number of airports, routes, airlines)
+- **Data tables**: full CRUD interface with MUI X Data Grid
+- **REST API**: endpoints for airports, airlines, routes, aircraft and advanced analysis
+
+### Tech stack
+
+- **Frontend**: React + Vite + MUI (Material UI)
+- **Backend**: Node.js + Express
+- **Database**: Neo4j (graph database)
+- **Data import**: Cypher scripts + CSV files
+
+## Architecture
+
+The project follows a classic client/server architecture with a Neo4j layer for the graph. The data (airports, routes, airlines, aircraft) is imported with Cypher scripts and exposed through a REST API on port 4000, used by the React frontend on port 5173.
+
+## Outcome
+
+A working application to analyse the global air network, with advanced graph queries (centrality, paths, connections) and a clear interface to browse the data.

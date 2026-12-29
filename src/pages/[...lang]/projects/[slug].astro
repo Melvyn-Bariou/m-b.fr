@@ -2,17 +2,31 @@
 import { render } from 'astro:content';
 import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
 import FileText from '@lucide/astro/icons/file-text';
-import BrandIcon from '../../components/BrandIcon.astro';
-import { PROJECT_STATUS } from '../../consts';
-import PostLayout from '../../layouts/PostLayout.astro';
-import { getProjects, realUrl } from '../../lib/content';
+import BrandIcon from '../../../components/BrandIcon.astro';
+import { projectStatus } from '../../../consts';
+import { LANGS, getLang, localizePath } from '../../../i18n';
+import PostLayout from '../../../layouts/PostLayout.astro';
+import { getProjects, realUrl, slugOf, translationPaths } from '../../../lib/content';
 
 export async function getStaticPaths() {
-  const projects = await getProjects();
-  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
+  const paths = await Promise.all(
+    LANGS.map(async (lang) =>
+      (await getProjects(lang)).map((project) => ({
+        params: { lang: lang === 'fr' ? undefined : lang, slug: slugOf(project) },
+        props: { project },
+      })),
+    ),
+  );
+  return paths.flat();
 }
 
 const { project } = Astro.props;
+const lang = getLang(Astro.url);
+const alternates = await translationPaths('projects', slugOf(project));
+const t = {
+  fr: { back: 'Retour aux projets', project: 'Projet', preview: 'Aperçu de', site: 'Voir le site', code: 'Code source', docs: 'Documentation' },
+  en: { back: 'Back to projects', project: 'Project', preview: 'Preview of', site: 'Visit the site', code: 'Source code', docs: 'Documentation' },
+}[lang];
 const { Content } = await render(project);
 const { title, description, status, technologies, image } = project.data;
 
@@ -25,33 +39,34 @@ const codeHost = codeUrl?.includes('gitlab') ? 'gitlab' : 'github';
 <PostLayout
   title={title}
   description={description}
-  backHref="/projects"
-  backLabel="Retour aux projets"
-  kicker={`Projet · ${PROJECT_STATUS[status]}`}
+  backHref={localizePath('/projects', lang)}
+  backLabel={t.back}
+  kicker={`${t.project} · ${projectStatus(status, lang)}`}
   image={image}
-  imageAlt={`Aperçu de ${title}`}
+  imageAlt={`${t.preview} ${title}`}
   type="website"
+  alternates={alternates}
 >
   <div slot="meta">
     <ul class="mt-6 flex flex-wrap gap-2">
-      {technologies.map((t) => <li class="rounded-full border border-line px-3 py-1 text-xs text-muted">{t}</li>)}
+      {technologies.map((tech) => <li class="rounded-full border border-line px-3 py-1 text-xs text-muted">{tech}</li>)}
     </ul>
     {
       (demoUrl || apiDocUrl || codeUrl) && (
         <div class="mt-7 flex flex-wrap gap-2">
           {demoUrl && (
             <a href={demoUrl} class="inline-flex items-center gap-2 rounded-xl bg-fg px-4 py-2.5 text-sm font-semibold text-bg transition hover:opacity-85">
-              Voir le site <ArrowUpRight size={15} />
+              {t.site} <ArrowUpRight size={15} />
             </a>
           )}
           {codeUrl && (
             <a href={codeUrl} class="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-medium transition hover:bg-line">
-              <BrandIcon name={codeHost} size={15} /> Code source
+              <BrandIcon name={codeHost} size={15} /> {t.code}
             </a>
           )}
           {apiDocUrl && (
             <a href={apiDocUrl} class="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-medium transition hover:bg-line">
-              <FileText size={15} /> Documentation
+              <FileText size={15} /> {t.docs}
             </a>
           )}
         </div>

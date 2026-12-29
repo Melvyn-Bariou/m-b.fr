@@ -1,0 +1,53 @@
+---
+import BrandIcon from '../../components/BrandIcon.astro';
+import PageIntro from '../../components/PageIntro.astro';
+import { STACK } from '../../consts';
+import { getLang, langParams, loc } from '../../i18n';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export const getStaticPaths = langParams;
+
+const lang = getLang(Astro.url);
+const t = {
+  fr: {
+    meta: 'Les langages, frameworks et outils utilisés par Melvyn Bariou, et les projets où il les a utilisés.',
+    title: 'Les outils avec lesquels je construis.',
+    intro: 'Les langages, frameworks et outils que j’utilise, avec les projets où je les ai mis en pratique.',
+  },
+  en: {
+    meta: 'The languages, frameworks and tools Melvyn Bariou uses, and the projects where he used them.',
+    title: 'The tools I build with.',
+    intro: 'The languages, frameworks and tools I use, with the projects where I put them into practice.',
+  },
+}[lang];
+---
+
+<BaseLayout title="Stack" description={t.meta}>
+  <div class="mx-auto max-w-5xl px-5 pt-12 pb-28 sm:px-6 sm:pt-20">
+    <PageIntro
+      title={t.title}
+      description={t.intro}
+    />
+
+    {
+      STACK.map((group) => (
+        <section class="reveal mt-20 grid grid-cols-[minmax(0,1fr)] gap-6 sm:grid-cols-[160px_minmax(0,1fr)] sm:gap-8">
+          <h2 class="text-sm font-semibold text-muted sm:pt-3">{loc(group.title, lang)}</h2>
+          <ul class="grid grid-cols-[minmax(0,1fr)] gap-x-8 sm:grid-cols-2">
+            {group.items.map((item) => (
+              <li class="-mx-3 flex items-center gap-4 rounded-2xl px-3 py-3 transition-colors hover:bg-surface">
+                <span class="grid size-12 shrink-0 place-items-center rounded-xl border border-line bg-card shadow-sm">
+                  <BrandIcon name={item.icon} size={22} brandColor />
+                </span>
+                <div class="min-w-0">
+                  <p class="truncate text-sm font-medium">{item.name}</p>
+                  <p class="line-clamp-2 text-sm text-muted">{loc(item.usedIn, lang)}</p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+</BaseLayout>

@@ -4,7 +4,7 @@ description: Un module pour construire des requêtes de données complexes sans 
 status: live
 technologies: ["PHP", "Symfony", "Doctrine", "Twig", "JavaScript", "MySQL"]
 githubUrl: "https://github.com/Melvyn-Bariou/poc-module-requetage"
-image: "../../assets/poc-module-requetage-screenshot-1.png"
+image: "../../../assets/poc-module-requetage-screenshot-1.png"
 order: 5
 ---
 

@@ -5,34 +5,40 @@ import Footer from '../components/Footer.astro';
 import InteractiveCards from '../components/InteractiveCards.astro';
 import Header from '../components/Header.astro';
 import { SITE, SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { LANGS, getLang, loc } from '../i18n';
 
 interface Props {
   title?: string;
   description?: string;
   image?: ImageMetadata;
   type?: 'website' | 'article';
+  /** Chemins de la page dans chaque langue, si différents du chemin préfixé. */
+  alternates?: Partial<Record<(typeof LANGS)[number], string>>;
 }
 
-const { title, description = SITE_DESCRIPTION, image, type } = Astro.props;
-const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · ${SITE.role}`;
+const lang = getLang(Astro.url);
+const { title, description = loc(SITE_DESCRIPTION, lang), image, type, alternates } = Astro.props;
+const fullTitle = title ? `${title} · ${SITE_TITLE}` : `${SITE_TITLE} · ${loc(SITE.role, lang)}`;
+const other = LANGS.find((l) => l !== lang)!;
+const skip = { fr: 'Aller au contenu', en: 'Skip to content' }[lang];
 ---
 
 <!doctype html>
-<html lang="fr">
+<html lang={lang}>
   <head>
-    <BaseHead title={fullTitle} description={description} image={image} type={type} />
+    <BaseHead title={fullTitle} description={description} image={image} type={type} alternates={alternates} />
   </head>
   <body class="min-h-svh bg-bg text-fg">
     <a
       href="#main"
       class="sr-only z-[60] rounded-full bg-fg px-4 py-2 text-bg focus:not-sr-only focus:fixed focus:top-3 focus:left-3"
-    >Aller au contenu</a>
-    <Header />
+    >{skip}</a>
+    <Header alternate={alternates?.[other]} />
     <slot name="before-header" />
     <main id="main">
       <slot />
     </main>
-    <Footer />
+    <Footer alternate={alternates?.[other]} />
     <InteractiveCards />
   </body>
 </html>

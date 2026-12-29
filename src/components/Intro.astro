@@ -1,13 +1,20 @@
 ---
 import ArrowDown from '@lucide/astro/icons/arrow-down';
 import { INTRO_VIDEO, SITE } from '../consts';
+import { getLang, loc } from '../i18n';
+
+const lang = getLang(Astro.url);
+const t = {
+  fr: { label: 'Introduction', enter: 'Cliquez n’importe où pour entrer' },
+  en: { label: 'Introduction', enter: 'Click anywhere to enter' },
+}[lang];
 ---
 
 <section
   id="intro"
   class="relative isolate flex h-svh min-h-[560px] cursor-pointer flex-col overflow-hidden bg-bg text-fg"
   style="margin-top: calc(-1 * var(--header-h))"
-  aria-label="Introduction"
+  aria-label={t.label}
 >
   {
     INTRO_VIDEO ? (
@@ -32,7 +39,7 @@ import { INTRO_VIDEO, SITE } from '../consts';
 
   <div class="flex flex-1 flex-col items-center justify-center px-4 text-center">
     <p class="mb-6 max-w-md text-sm text-balance text-muted">
-      {SITE.role}<span aria-hidden="true"> · </span>{SITE.location}
+      {loc(SITE.role, lang)}<span aria-hidden="true"> · </span>{loc(SITE.location, lang)}
     </p>
     <h1 class="display text-[clamp(2.6rem,11vw,9rem)]">
       <span class="intro-word inline-block">{SITE.firstName}</span>{' '}
@@ -43,7 +50,7 @@ import { INTRO_VIDEO, SITE } from '../consts';
       id="intro-enter"
       class="mt-12 inline-flex items-center gap-4 border-b border-line pb-2 text-sm text-muted transition hover:border-fg hover:text-fg"
     >
-      Cliquez n’importe où pour entrer
+      {t.enter}
       <ArrowDown size={16} class="animate-bounce [animation-duration:2s]" />
     </a>
   </div>

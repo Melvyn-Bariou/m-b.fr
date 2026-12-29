@@ -1,0 +1,39 @@
+---
+title: DefIUT
+description: A CTF-style coding and cybersecurity challenge platform, built as a team for the SAE 3.2 university project.
+status: live
+technologies: ["Vue.js", "Node.js", "Express", "SQLite", "Sequelize", "Docker"]
+githubUrl: "https://gitlab.com/QQtin/defiut"
+image: "../../../assets/defiut-screenshot-1.png"
+order: 3
+featured: true
+---
+
+## About the project
+
+DefIUT is a challenge platform inspired by LeetCode and CTFs (Capture The Flag), built by a team of 5 for the SAE 3.2 project at the IUT. Students compete on coding and cybersecurity challenges, run in isolated environments with Docker.
+
+### Features
+
+- **Coding challenges**: algorithmic problems with automatic checking
+- **Cybersecurity challenges**: CTF-inspired tasks
+- **Isolated execution**: submitted code runs in a Docker container with no network, and limited CPU, memory and process count
+- **Authentication**: secure sign-in with JWT
+- **Modern interface**: a smooth, responsive Vue.js frontend
+- **Documented API**: full documentation through Swagger / OpenAPI
+
+### Tech stack
+
+- **Frontend**: Vue.js, served by Nginx in production
+- **Backend**: Node.js + Express
+- **Database**: SQLite with Sequelize as the ORM
+- **Containers**: Docker + Docker Compose (frontend and API)
+- **Testing**: Jest (backend) + a Postman collection
+
+## My role
+
+Built as a team with Quentin Legeay, Théau Lefranc, Jade Coutant and Gwenvaël Caouissin.
+
+## Outcome
+
+A working platform that deploys with a single command (`docker-compose up --build`), with separate development and production environments.

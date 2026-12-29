@@ -3,7 +3,10 @@
 // elles sont affichées par ordre alphabétique. Sans photo, les captures des projets sont utilisées.
 import type { ImageMetadata } from 'astro';
 import { Image } from 'astro:assets';
-import { getProjects } from '../lib/content';
+import { getLang, localizePath } from '../i18n';
+import { getProjects, slugOf } from '../lib/content';
+
+const lang = getLang(Astro.url);
 
 const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp,avif}', {
   eager: true,
@@ -16,9 +19,13 @@ const photos = Object.entries(files)
     href: undefined as string | undefined,
   }));
 
-const projectShots = (await getProjects())
+const projectShots = (await getProjects(lang))
   .filter((p) => p.data.image)
-  .map((p) => ({ src: p.data.image!, alt: `Aperçu de ${p.data.title}`, href: `/projects/${p.id}/` }));
+  .map((p) => ({
+    src: p.data.image!,
+    alt: { fr: `Aperçu de ${p.data.title}`, en: `Preview of ${p.data.title}` }[lang],
+    href: localizePath(`/projects/${slugOf(p)}/`, lang),
+  }));
 
 const items = (photos.length >= 3 ? photos : projectShots).slice(0, 6);
 const portrait = photos.length >= 3;

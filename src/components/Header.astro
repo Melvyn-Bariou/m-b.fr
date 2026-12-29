@@ -3,17 +3,30 @@ import Moon from '@lucide/astro/icons/moon';
 import Sun from '@lucide/astro/icons/sun';
 import Logo from './Logo.astro';
 import { NAV, SITE } from '../consts';
+import { LANGS, LANG_LABELS, LANG_NAMES, getLang, loc, localizePath, stripLang } from '../i18n';
 
-const path = Astro.url.pathname;
+interface Props {
+  /** Page équivalente dans l'autre langue (par défaut : même chemin). */
+  alternate?: string;
+}
+
+const lang = getLang(Astro.url);
+const other = LANGS.find((l) => l !== lang)!;
+const path = stripLang(Astro.url.pathname);
 const isActive = (href: string) => path === href || path.startsWith(href + '/');
+const alternate = Astro.props.alternate ?? localizePath(path, other);
+const t = {
+  fr: { home: 'accueil', nav: 'Navigation principale', theme: 'Changer de thème', switchTo: 'Lire en anglais' },
+  en: { home: 'home', nav: 'Main navigation', theme: 'Toggle theme', switchTo: 'Lire en français' },
+}[lang];
 ---
 
 <header class="pointer-events-none sticky top-0 z-50">
   <div class="mx-auto grid h-(--header-h) max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6">
     <a
-      href="/"
+      href={localizePath('/', lang)}
       class="group pointer-events-auto flex shrink-0 items-center gap-2.5 justify-self-start rounded-[11px] text-fg lg:rounded-full lg:border lg:border-line lg:bg-bg/80 lg:py-1 lg:pr-4 lg:pl-1 lg:shadow-[0_4px_20px_rgb(0_0_0/0.06)] lg:backdrop-blur-md lg:dark:bg-card/80"
-      aria-label={`${SITE.name}, accueil`}
+      aria-label={`${SITE.name}, ${t.home}`}
     >
       <Logo
         size={38}
@@ -23,7 +36,7 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
     </a>
 
     <nav
-      aria-label="Navigation principale"
+      aria-label={t.nav}
       class="pointer-events-auto rounded-full border border-line bg-bg/80 px-1 shadow-[0_4px_20px_rgb(0_0_0/0.06)] backdrop-blur-md backdrop-saturate-150 dark:bg-card/80"
     >
       <ul class="flex items-center text-[0.8125rem] font-medium whitespace-nowrap sm:text-sm">
@@ -31,11 +44,11 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
           NAV.map(({ label, href }) => (
             <li>
               <a
-                href={href}
+                href={localizePath(href, lang)}
                 aria-current={isActive(href) ? 'page' : undefined}
                 class="relative block px-2 py-2 text-fg transition-colors min-[400px]:px-2.5 hover:text-link aria-[current=page]:text-link sm:px-3.5"
               >
-                {label}
+                {loc(label, lang)}
                 {isActive(href) && (
                   <span class="absolute inset-x-2 -bottom-px h-px bg-gradient-to-r from-transparent via-link to-transparent" />
                 )}
@@ -46,15 +59,27 @@ const isActive = (href: string) => path === href || path.startsWith(href + '/');
       </ul>
     </nav>
 
-    <button
-      id="theme-toggle"
-      type="button"
-      class="pointer-events-auto grid size-9 shrink-0 place-items-center justify-self-end rounded-full border border-line bg-bg/80 text-fg shadow-[0_4px_20px_rgb(0_0_0/0.06)] backdrop-blur-md transition hover:text-link dark:bg-card/80"
-      aria-label="Changer de thème"
-    >
-      <Sun size={16} class="dark:hidden" />
-      <Moon size={16} class="hidden dark:block" />
-    </button>
+    <div class="flex items-center gap-2 justify-self-end">
+      <a
+        href={alternate}
+        hreflang={other}
+        lang={other}
+        class="pointer-events-auto hidden h-9 place-items-center rounded-full border border-line bg-bg/80 px-3 text-xs font-semibold tracking-[0.04em] text-fg shadow-[0_4px_20px_rgb(0_0_0/0.06)] backdrop-blur-md transition hover:text-link sm:grid dark:bg-card/80"
+        aria-label={`${LANG_NAMES[other]} — ${t.switchTo}`}
+        title={LANG_NAMES[other]}
+      >
+        {LANG_LABELS[other]}
+      </a>
+      <button
+        id="theme-toggle"
+        type="button"
+        class="pointer-events-auto grid size-9 shrink-0 place-items-center rounded-full border border-line bg-bg/80 text-fg shadow-[0_4px_20px_rgb(0_0_0/0.06)] backdrop-blur-md transition hover:text-link dark:bg-card/80"
+        aria-label={t.theme}
+      >
+        <Sun size={16} class="dark:hidden" />
+        <Moon size={16} class="hidden dark:block" />
+      </button>
+    </div>
   </div>
 </header>
 

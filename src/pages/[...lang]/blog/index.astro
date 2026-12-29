@@ -1,13 +1,34 @@
 ---
 import { Image } from 'astro:assets';
 import ChevronRight from '@lucide/astro/icons/chevron-right';
-import PageIntro from '../../components/PageIntro.astro';
-import PostRow from '../../components/PostRow.astro';
-import ProjectCover from '../../components/ProjectCover.astro';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { formatDate, getPosts } from '../../lib/content';
+import PageIntro from '../../../components/PageIntro.astro';
+import PostRow from '../../../components/PostRow.astro';
+import ProjectCover from '../../../components/ProjectCover.astro';
+import { getLang, langParams, localizePath } from '../../../i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { formatDate, getPosts, slugOf } from '../../../lib/content';
 
-const posts = await getPosts();
+export const getStaticPaths = langParams;
+
+const lang = getLang(Astro.url);
+const posts = await getPosts(lang);
+const postHref = (post: (typeof posts)[number]) => localizePath(`/blog/${slugOf(post)}/`, lang);
+const t = {
+  fr: {
+    meta: 'Articles sur le code, l’apprentissage et la vie de développeur.',
+    title: 'Écrits sur le code, l’apprentissage et le reste.',
+    intro: 'Retours d’expérience sur mes projets, tutoriels sur les technos que j’utilise au quotidien et réflexions sur le développement et la formation.',
+    empty: 'Aucun article pour le moment. Revenez bientôt\u00a0!',
+    read: 'Lire l’article',
+  },
+  en: {
+    meta: 'Posts about code, learning and life as a developer.',
+    title: 'Writing about code, learning and everything else.',
+    intro: 'Lessons from my projects, tutorials on the tools I use every day, and thoughts on development and learning.',
+    empty: 'No posts yet. Check back soon!',
+    read: 'Read the post',
+  },
+}[lang];
 const featured = posts.slice(0, 3);
 const archive = posts.slice(3);
 
@@ -17,22 +38,22 @@ const byYear = Object.entries(
 ).sort(([a], [b]) => Number(b) - Number(a));
 ---
 
-<BaseLayout title="Blog" description="Articles sur le code, l’apprentissage et la vie de développeur.">
+<BaseLayout title="Blog" description={t.meta}>
   <div class="mx-auto max-w-5xl px-5 pt-12 pb-28 sm:px-6 sm:pt-20">
     <PageIntro
-      title="Écrits sur le code, l’apprentissage et le reste."
-      description="Retours d’expérience sur mes projets, tutoriels sur les technos que j’utilise au quotidien et réflexions sur le développement et la formation."
+      title={t.title}
+      description={t.intro}
     />
 
     {
       posts.length === 0 ? (
-        <p class="mt-20 text-muted">Aucun article pour le moment. Revenez bientôt&nbsp;!</p>
+        <p class="mt-20 text-muted">{t.empty}</p>
       ) : (
         <>
           <ul class="mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
             {featured.map((post) => (
               <li class="reveal">
-                <a href={`/blog/${post.id}/`} class="group block">
+                <a href={postHref(post)} class="group block">
                   <div class="aspect-[16/10] overflow-hidden rounded-2xl border border-line">
                     {post.data.heroImage ? (
                       <Image
@@ -47,10 +68,10 @@ const byYear = Object.entries(
                   </div>
                   <h2 class="mt-5 font-medium">{post.data.title}</h2>
                   <p class="mt-2 text-sm text-muted">
-                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate, lang)}</time>
                   </p>
                   <p class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-link">
-                    Lire l’article
+                    {t.read}
                     <ChevronRight size={15} class="transition group-hover:translate-x-0.5" />
                   </p>
                 </a>
@@ -64,10 +85,10 @@ const byYear = Object.entries(
               <div class="border-line sm:border-l sm:pl-8">
                 {items!.map((post) => (
                   <PostRow
-                    href={`/blog/${post.id}/`}
+                    href={postHref(post)}
                     title={post.data.title}
                     description={post.data.description}
-                    kicker={formatDate(post.data.pubDate)}
+                    kicker={formatDate(post.data.pubDate, lang)}
                     datetime={post.data.pubDate.toISOString()}
                   />
                 ))}

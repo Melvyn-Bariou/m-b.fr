@@ -1,5 +1,6 @@
 ---
 import ChevronRight from '@lucide/astro/icons/chevron-right';
+import { getLang } from '../i18n';
 
 interface Props {
   href: string;
@@ -10,7 +11,8 @@ interface Props {
   datetime?: string;
 }
 
-const { href, title, description, kicker, cta = 'Lire l’article', datetime } = Astro.props;
+const lang = getLang(Astro.url);
+const { href, title, description, kicker, cta = { fr: 'Lire l’article', en: 'Read the post' }[lang], datetime } = Astro.props;
 ---
 
 <article class="group relative -mx-5 rounded-3xl px-5 py-6 transition-colors hover:bg-surface">

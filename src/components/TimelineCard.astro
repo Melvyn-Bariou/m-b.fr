@@ -2,14 +2,20 @@
 import BriefcaseBusiness from '@lucide/astro/icons/briefcase-business';
 import { Image } from 'astro:assets';
 import { SITE, TIMELINE, formatPeriod, orgMonogram } from '../consts';
+import { getLang, loc } from '../i18n';
 
+const lang = getLang(Astro.url);
 const items = TIMELINE.slice(0, 4);
+const t = {
+  fr: { title: 'Parcours', now: 'auj.', linkedin: 'Voir LinkedIn' },
+  en: { title: 'Experience', now: 'now', linkedin: 'View LinkedIn' },
+}[lang];
 ---
 
 <section class="rounded-3xl border border-line bg-card p-6">
   <h2 class="flex items-center gap-3 text-sm font-semibold">
     <BriefcaseBusiness size={20} stroke-width={1.5} class="text-muted" />
-    Parcours
+    {t.title}
   </h2>
   <ol class="mt-6 space-y-6">
     {
@@ -25,8 +31,8 @@ const items = TIMELINE.slice(0, 4);
           <div class="min-w-0 flex-1">
             <p class="font-medium leading-snug">{item.org}</p>
             <div class="mt-1 flex items-baseline justify-between gap-3 text-sm text-muted">
-              <p class="min-w-0 leading-snug">{item.role}</p>
-              <p class="shrink-0 tabular-nums">{formatPeriod(item, 'auj.')}</p>
+              <p class="min-w-0 leading-snug">{loc(item.role, lang)}</p>
+              <p class="shrink-0 tabular-nums">{formatPeriod(item, t.now)}</p>
             </div>
           </div>
         </li>
@@ -37,6 +43,6 @@ const items = TIMELINE.slice(0, 4);
     href={SITE.linkedin}
     class="mt-6 block rounded-xl bg-surface py-2.5 text-center text-sm font-medium transition hover:bg-line"
   >
-    Voir LinkedIn
+    {t.linkedin}
   </a>
 </section>

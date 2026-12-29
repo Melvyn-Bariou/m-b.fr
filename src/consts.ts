@@ -1,5 +1,6 @@
 // Données globales du site : modifiez ce fichier pour mettre à jour le contenu.
 import type { ImageMetadata } from 'astro';
+import { loc, type Lang, type Localized } from './i18n';
 
 import logoCpam from './assets/logo-cpam.png';
 import logoIut from './assets/logo-iut-vannes.png';
@@ -10,15 +11,20 @@ import logoAnssi from './assets/logo-anssi.png';
 import logoEnsibs from './assets/logo-ensibs.png';
 
 export const SITE_TITLE = 'Melvyn Bariou';
-export const SITE_DESCRIPTION =
-  "Portfolio de Melvyn Bariou, apprenti ingénieur en formation à l'ENSIBS. Après un BUT Informatique, il se spécialise désormais en cybersécurité et sciences des données.";
+export const SITE_DESCRIPTION: Localized = {
+  fr: "Portfolio de Melvyn Bariou, apprenti ingénieur en formation à l'ENSIBS. Après un BUT Informatique, il se spécialise désormais en cybersécurité et sciences des données.",
+  en: 'Portfolio of Melvyn Bariou, an apprentice engineer studying at ENSIBS. After a computer science degree (BUT Informatique), he is now specializing in cybersecurity and data science.',
+};
 
 export const SITE = {
   name: 'Melvyn Bariou',
   firstName: 'Melvyn',
   lastName: 'Bariou',
-  role: 'Apprenti ingénieur cybersécurité et sciences des données',
-  location: 'Bretagne, France',
+  role: {
+    fr: 'Apprenti ingénieur cybersécurité et sciences des données',
+    en: 'Apprentice engineer in cybersecurity and data science',
+  } as Localized,
+  location: { fr: 'Bretagne, France', en: 'Brittany, France' } as Localized,
   linkedin: 'https://www.linkedin.com/in/melvyn-bariou/',
 };
 
@@ -30,12 +36,13 @@ export const SITE = {
  */
 export const INTRO_VIDEO: string | null = null;
 
-export const NAV = [
-  { label: 'À propos', href: '/about' },
+/** Liens de navigation (chemins sans préfixe de langue). */
+export const NAV: { label: Localized; href: string }[] = [
+  { label: { fr: 'À propos', en: 'About' }, href: '/about' },
   { label: 'Blog', href: '/blog' },
-  { label: 'Projets', href: '/projects' },
+  { label: { fr: 'Projets', en: 'Projects' }, href: '/projects' },
   { label: 'Stack', href: '/stack' },
-] as const;
+];
 
 export type SocialIcon = 'github' | 'gitlab' | 'linkedin';
 
@@ -48,13 +55,13 @@ export const SOCIALS: { label: string; href: string; icon: SocialIcon }[] = [
 export type TimelineItem = {
   kind: 'work' | 'school';
   org: string;
-  role: string;
-  place?: string;
+  role: Localized;
+  place?: Localized;
   start: string;
   end?: string;
   /** Précision affichée après l'organisme (durée, année d'études…). */
-  detail?: string;
-  description?: string;
+  detail?: Localized;
+  description?: Localized;
   logo?: ImageMetadata;
 };
 
@@ -63,45 +70,49 @@ export const TIMELINE: TimelineItem[] = [
   {
     kind: 'work',
     org: 'ANSSI',
-    role: 'Apprenti ingénieur cyber logiciel',
+    role: { fr: 'Apprenti ingénieur cyber logiciel', en: 'Apprentice cyber software engineer' },
     start: '2026',
     logo: logoAnssi,
   },
   {
     kind: 'school',
     org: 'ENSIBS',
-    role: 'Cycle ingénieur Cyberdata',
+    role: { fr: 'Cycle ingénieur Cyberdata', en: 'Engineering degree, Cyberdata track' },
     place: 'Vannes',
     start: '2026',
-    detail: '3e année',
+    detail: { fr: '3e année', en: '3rd year' },
     logo: logoEnsibs,
   },
   {
     kind: 'work',
     org: 'Assurance Maladie du Morbihan',
-    role: 'Développeur web · Alternance',
+    role: { fr: 'Développeur web · Alternance', en: 'Web developer · Work-study' },
     place: 'Vannes',
     start: '2024',
     end: '2026',
-    description:
-      "Conception et développement d'une application Symfony pour le Centre national des soins à l'étranger, en remplacement d'un outil Access : cahier des charges, tests, mise en production et documentation.",
+    description: {
+      fr: "Conception et développement d'une application Symfony pour le Centre national des soins à l'étranger, en remplacement d'un outil Access : cahier des charges, tests, mise en production et documentation.",
+      en: 'Design and development of a Symfony application for the French national center for healthcare abroad (Centre national des soins à l’étranger), replacing an Access tool: specifications, testing, production release and documentation.',
+    },
     logo: logoCpam,
   },
   {
     kind: 'school',
     org: 'IUT de Vannes',
-    role: 'BUT Informatique',
+    role: { fr: 'BUT Informatique', en: 'Bachelor of Technology in Computer Science (BUT)' },
     place: 'Vannes',
     start: '2023',
     end: '2026',
-    description:
-      'Algorithmique, bases de données, réseaux, développement logiciel, mathématiques (discrètes, graphes), machine learning, deep learning, communication et projet citoyen.',
+    description: {
+      fr: 'Algorithmique, bases de données, réseaux, développement logiciel, mathématiques (discrètes, graphes), machine learning, deep learning, communication et projet citoyen.',
+      en: 'Algorithms, databases, networking, software development, mathematics (discrete maths, graphs), machine learning, deep learning, communication and a civic project.',
+    },
     logo: logoIut,
   },
   {
     kind: 'work',
     org: 'Bridor',
-    role: 'Agent de production · Job d’été',
+    role: { fr: 'Agent de production · Job d’été', en: 'Production operator · Summer job' },
     place: 'Servon-sur-Vilaine',
     start: '2023',
     end: '2023',
@@ -110,17 +121,20 @@ export const TIMELINE: TimelineItem[] = [
   {
     kind: 'school',
     org: 'Lycée Joliot-Curie',
-    role: 'Bac général, mention Bien',
+    role: { fr: 'Bac général, mention Bien', en: 'French baccalauréat, with honours' },
     place: 'Rennes',
     start: '2020',
     end: '2023',
-    description: 'Spécialités NSI, mathématiques et sciences de l’ingénieur (SI).',
+    description: {
+      fr: 'Spécialités NSI, mathématiques et sciences de l’ingénieur (SI).',
+      en: 'Majors in computer science (NSI), mathematics and engineering science (SI).',
+    },
     logo: logoLycee,
   },
   {
     kind: 'work',
     org: 'Groupe Legendre',
-    role: 'Stage d’observation · Service informatique',
+    role: { fr: 'Stage d’observation · Service informatique', en: 'Observation internship · IT department' },
     place: 'Rennes',
     start: '2020',
     end: '2020',
@@ -133,26 +147,26 @@ export function orgMonogram(org: string) {
   return org.length <= 6 ? org : org.split(/\s+/).map((w) => w[0]).join('').slice(0, 3).toUpperCase();
 }
 
-export function formatPeriod(item: Pick<TimelineItem, 'start' | 'end'>, now = 'aujourd’hui') {
+export function formatPeriod(item: Pick<TimelineItem, 'start' | 'end'>, now: string) {
   if (item.end === item.start) return item.start;
   return `${item.start} — ${item.end ?? now}`;
 }
 
-export type StackItem = { name: string; icon: string; usedIn: string };
+export type StackItem = { name: string; icon: string; usedIn: Localized };
 
 /**
  * `icon` = nom d'export de simple-icons (https://simpleicons.org), ex. `siReact`.
  * `usedIn` = où la techno a été utilisée (projets, alternance).
  */
-export const STACK: { title: string; items: StackItem[] }[] = [
+export const STACK: { title: Localized; items: StackItem[] }[] = [
   {
-    title: 'Langages',
+    title: { fr: 'Langages', en: 'Languages' },
     items: [
       { name: 'Python', icon: 'siPython', usedIn: 'immotrack, StegaProjet' },
-      { name: 'C', icon: 'siC', usedIn: 'OS et virtualisation (ENSIBS)' },
-      { name: 'TypeScript', icon: 'siTypescript', usedIn: 'Ce site' },
+      { name: 'C', icon: 'siC', usedIn: { fr: 'OS et virtualisation (ENSIBS)', en: 'OS and virtualization (ENSIBS)' } },
+      { name: 'TypeScript', icon: 'siTypescript', usedIn: { fr: 'Ce site', en: 'This website' } },
       { name: 'JavaScript', icon: 'siJavascript', usedIn: 'DefIUT, Air Network Project' },
-      { name: 'PHP', icon: 'siPhp', usedIn: 'Alternance, POC module de requêtage, Sporttrack Web' },
+      { name: 'PHP', icon: 'siPhp', usedIn: { fr: 'Alternance, POC module de requêtage, Sporttrack Web', en: 'Work-study, Query builder POC, Sporttrack Web' } },
       { name: 'Java', icon: 'siOpenjdk', usedIn: 'API Sporttrack' },
     ],
   },
@@ -160,31 +174,35 @@ export const STACK: { title: string; items: StackItem[] }[] = [
     title: 'Frameworks',
     items: [
       { name: 'FastAPI', icon: 'siFastapi', usedIn: 'immotrack' },
-      { name: 'Symfony', icon: 'siSymfony', usedIn: 'Alternance, POC module de requêtage' },
+      { name: 'Symfony', icon: 'siSymfony', usedIn: { fr: 'Alternance, POC module de requêtage', en: 'Work-study, Query builder POC' } },
       { name: 'Node.js', icon: 'siNodedotjs', usedIn: 'DefIUT, Air Network Project' },
       { name: 'React', icon: 'siReact', usedIn: 'Air Network Project' },
       { name: 'Vue.js', icon: 'siVuedotjs', usedIn: 'DefIUT' },
     ],
   },
   {
-    title: 'Bases de données',
+    title: { fr: 'Bases de données', en: 'Databases' },
     items: [
       { name: 'PostgreSQL', icon: 'siPostgresql', usedIn: 'immotrack' },
       { name: 'Neo4j', icon: 'siNeo4j', usedIn: 'Air Network Project' },
     ],
   },
   {
-    title: 'Systèmes & outils',
+    title: { fr: 'Systèmes & outils', en: 'Systems & tools' },
     items: [
-      { name: 'Linux', icon: 'siLinux', usedIn: 'OS et virtualisation (ENSIBS)' },
+      { name: 'Linux', icon: 'siLinux', usedIn: { fr: 'OS et virtualisation (ENSIBS)', en: 'OS and virtualization (ENSIBS)' } },
       { name: 'Docker', icon: 'siDocker', usedIn: 'DefIUT' },
-      { name: 'Git', icon: 'siGit', usedIn: 'Projets sur GitHub et GitLab' },
+      { name: 'Git', icon: 'siGit', usedIn: { fr: 'Projets sur GitHub et GitLab', en: 'Projects on GitHub and GitLab' } },
     ],
   },
 ];
 
-export const PROJECT_STATUS: Record<'live' | 'wip' | 'archived', string> = {
-  live: 'Terminé',
-  wip: 'En cours',
-  archived: 'Archivé',
+const PROJECT_STATUS: Record<'live' | 'wip' | 'archived', Localized> = {
+  live: { fr: 'Terminé', en: 'Completed' },
+  wip: { fr: 'En cours', en: 'In progress' },
+  archived: { fr: 'Archivé', en: 'Archived' },
 };
+
+export function projectStatus(status: keyof typeof PROJECT_STATUS, lang: Lang) {
+  return loc(PROJECT_STATUS[status], lang);
+}

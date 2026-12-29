@@ -1,12 +1,32 @@
 ---
 import ChevronRight from '@lucide/astro/icons/chevron-right';
-import PageIntro from '../../components/PageIntro.astro';
-import ProjectCover from '../../components/ProjectCover.astro';
-import { PROJECT_STATUS } from '../../consts';
-import BaseLayout from '../../layouts/BaseLayout.astro';
-import { getProjects } from '../../lib/content';
+import PageIntro from '../../../components/PageIntro.astro';
+import ProjectCover from '../../../components/ProjectCover.astro';
+import { projectStatus } from '../../../consts';
+import { getLang, langParams, localizePath } from '../../../i18n';
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import { getProjects, slugOf } from '../../../lib/content';
 
-const projects = await getProjects();
+export const getStaticPaths = langParams;
+
+const lang = getLang(Astro.url);
+const projects = await getProjects(lang);
+const t = {
+  fr: {
+    page: 'Projets',
+    meta: 'Les projets de Melvyn Bariou : applications web, API, programmes système et cybersécurité.',
+    title: 'Des projets construits pour apprendre en faisant.',
+    intro: 'Applications web, API et programmes système : une sélection de mes projets. Chaque fiche détaille le contexte et la stack.',
+    view: 'Voir le projet',
+  },
+  en: {
+    page: 'Projects',
+    meta: 'Projects by Melvyn Bariou: web apps, APIs, systems programming and cybersecurity.',
+    title: 'Projects built to learn by doing.',
+    intro: 'Web apps, APIs and systems programs: a selection of my projects. Each page covers the context and the stack.',
+    view: 'View project',
+  },
+}[lang];
 
 const STATUS_DOT = {
   live: 'bg-zinc-400',
@@ -15,18 +35,18 @@ const STATUS_DOT = {
 } as const;
 ---
 
-<BaseLayout title="Projets" description="Les projets de Melvyn Bariou : applications web, API, programmes système et cybersécurité.">
+<BaseLayout title={t.page} description={t.meta}>
   <div class="mx-auto max-w-5xl px-5 pt-12 pb-28 sm:px-6 sm:pt-20">
     <PageIntro
-      title="Des projets construits pour apprendre en faisant."
-      description="Applications web, API et programmes système : une sélection de mes projets. Chaque fiche détaille le contexte et la stack."
+      title={t.title}
+      description={t.intro}
     />
 
     <ul class="mt-16 grid gap-x-8 gap-y-14 sm:grid-cols-2">
       {
         projects.map((p, i) => (
           <li class:list={['reveal', i === 0 && 'sm:col-span-2']}>
-            <a href={`/projects/${p.id}/`} class="group block">
+            <a href={localizePath(`/projects/${slugOf(p)}/`, lang)} class="group block">
               <div
                 class:list={[
                   'overflow-hidden rounded-2xl border border-line bg-surface',
@@ -45,13 +65,13 @@ const STATUS_DOT = {
                 <h2 class="font-medium">{p.data.title}</h2>
                 <span class="inline-flex items-center gap-1.5 text-xs text-muted">
                   <span class:list={['size-1.5 rounded-full', STATUS_DOT[p.data.status]]} />
-                  {PROJECT_STATUS[p.data.status]}
+                  {projectStatus(p.data.status, lang)}
                 </span>
               </div>
               <p class="mt-2 max-w-xl text-sm leading-relaxed text-muted">{p.data.description}</p>
               <p class="mt-3 text-xs text-muted">{p.data.technologies.join(' · ')}</p>
               <p class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-link">
-                Voir le projet
+                {t.view}
                 <ChevronRight size={15} class="transition group-hover:translate-x-0.5" />
               </p>
             </a>
