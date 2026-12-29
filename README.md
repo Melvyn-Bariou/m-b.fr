@@ -99,7 +99,11 @@ It automatically appears on `/`, `/blog` and in the RSS feed of its language.
 
 ## 📄 License
 
-MIT - See LICENSE file for details
+The **source code** (components, layouts, styles, scripts and configuration) is released under the MIT license: see the [LICENSE](LICENSE) file. You can reuse it for your own site.
+
+The **content** is not covered by this license and remains © Melvyn Bariou, all rights reserved: the texts of the pages, the blog posts and project pages in `src/content/`, the profile picture and the screenshots.
+
+**Logos** of schools and companies (ANSSI, ENSIBS, IUT de Vannes, Assurance Maladie, Bridor, Groupe Legendre, lycée Joliot-Curie) belong to their respective owners and are only used to illustrate my background.
 
 ---
 
