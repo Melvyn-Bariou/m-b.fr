@@ -1,261 +1,81 @@
 ---
-import BaseHead from '../../components/BaseHead.astro';
-import Footer from '../../components/Footer.astro';
-import Header from '../../components/Header.astro';
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
-import FormattedDate from '../../components/FormattedDate.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import ChevronRight from '@lucide/astro/icons/chevron-right';
+import PageIntro from '../../components/PageIntro.astro';
+import PostRow from '../../components/PostRow.astro';
+import ProjectCover from '../../components/ProjectCover.astro';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { formatDate, getPosts } from '../../lib/content';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+const posts = await getPosts();
+const featured = posts.slice(0, 3);
+const archive = posts.slice(3);
+
+// Regroupe les articles restants par année.
+const byYear = Object.entries(
+  Object.groupBy(archive, (p) => String(p.data.pubDate.getFullYear())),
+).sort(([a], [b]) => Number(b) - Number(a));
 ---
 
-<!doctype html>
-<html lang="fr">
-<head>
-  <BaseHead title={`Blog - ${SITE_TITLE}`} description={SITE_DESCRIPTION} />
+<BaseLayout title="Blog" description="Articles sur le code, l’apprentissage et la vie de développeur.">
+  <div class="mx-auto max-w-5xl px-5 pt-12 pb-28 sm:px-6 sm:pt-20">
+    <PageIntro
+      title="Écrits sur le code, l’apprentissage et le reste."
+      description="Retours d’expérience sur mes projets, tutoriels sur les technos que j’utilise au quotidien et réflexions sur le développement et la formation."
+    />
 
-  <style>
-    main {
-      padding-top: 64px;
-    }
-
-    .blog-wrap {
-      max-width: 900px;
-      margin: 0 auto;
-      padding: 64px 24px 96px;
-    }
-
-    .blog-header {
-      margin-bottom: 56px;
-    }
-
-    .posts-list {
-      display: flex;
-      flex-direction: column;
-      gap: 80px;
-    }
-
-    /* ── Post item ── */
-
-    .post-item {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 48px;
-      align-items: start;
-    }
-
-    .post-item:nth-child(even) .post-item-img {
-      order: 2;
-    }
-
-    .post-item:nth-child(even) .post-item-content {
-      order: 1;
-    }
-
-    /* ── Image ── */
-
-    .post-item-img {
-      position: relative;
-      border-radius: var(--radius);
-      overflow: hidden;
-      border: 1px solid var(--border);
-      aspect-ratio: 16/10;
-      background: var(--bg3);
-    }
-
-    .post-item-img img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    /* ── Content ── */
-
-    .post-item-content {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-      padding: 8px 0;
-    }
-
-    .post-item-number {
-      font-family: 'Syne', sans-serif;
-      font-size: 0.72rem;
-      font-weight: 700;
-      letter-spacing: 0.18em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .post-item-title {
-      font-size: 1.5rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      color: var(--text);
-      line-height: 1.2;
-    }
-
-    .post-item-date {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .post-item-desc {
-      font-size: 0.95rem;
-      color: var(--text-muted);
-      line-height: 1.75;
-    }
-
-    .post-item-links {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-top: 4px;
-    }
-
-    .post-item-divider {
-      height: 1px;
-      background: var(--border);
-      margin: 0;
-    }
-
-    /* ── Responsive ── */
-
-    @media (max-width: 768px) {
-
-      .post-item {
-        grid-template-columns: 1fr;
-        gap: 24px;
-      }
-
-      .post-item:nth-child(even) .post-item-img,
-      .post-item:nth-child(even) .post-item-content {
-        order: unset;
-      }
-
-      .posts-list {
-        gap: 56px;
-      }
-
-    }
-  </style>
-
-</head>
-
-<body>
-
-<Header />
-
-<main>
-
-  <div class="blog-wrap">
-
-    <header class="blog-header reveal">
-      <p class="section-label">Articles</p>
-      <h1 class="section-title" style="margin-bottom:0;">Blog</h1>
-    </header>
-
-    {posts.length > 0 ? (
-
-      <div class="posts-list">
-
-        {posts.map((post, index) => (
-
-          <div>
-
-            <div class="post-item reveal" style={`transition-delay:${index * 0.08}s`}>
-
-              <div class="post-item-img">
-
-                {post.data.heroImage ? (
-                  <Image
-                    src={post.data.heroImage}
-                    alt={post.data.title}
-                    width={800}
-                    height={500}
-                  />
-                ) : (
-                  <div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:2rem;color:var(--text-muted)">
-                    📝
+    {
+      posts.length === 0 ? (
+        <p class="mt-20 text-muted">Aucun article pour le moment. Revenez bientôt&nbsp;!</p>
+      ) : (
+        <>
+          <ul class="mt-16 grid gap-x-8 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+            {featured.map((post) => (
+              <li class="reveal">
+                <a href={`/blog/${post.id}/`} class="group block">
+                  <div class="aspect-[16/10] overflow-hidden rounded-2xl border border-line">
+                    {post.data.heroImage ? (
+                      <Image
+                        src={post.data.heroImage}
+                        alt=""
+                        width={720}
+                        class="size-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                      />
+                    ) : (
+                      <ProjectCover title={post.data.title} class="transition duration-500 group-hover:scale-[1.03]" />
+                    )}
                   </div>
-                )}
+                  <h2 class="mt-5 font-medium">{post.data.title}</h2>
+                  <p class="mt-2 text-sm text-muted">
+                    <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+                  </p>
+                  <p class="mt-4 inline-flex items-center gap-1 text-sm font-medium text-link">
+                    Lire l’article
+                    <ChevronRight size={15} class="transition group-hover:translate-x-0.5" />
+                  </p>
+                </a>
+              </li>
+            ))}
+          </ul>
 
+          {byYear.map(([year, items]) => (
+            <section class="reveal mt-20 grid gap-4 sm:grid-cols-[160px_1fr] sm:gap-8">
+              <h2 class="text-sm font-semibold text-muted sm:pt-6">{year}</h2>
+              <div class="border-line sm:border-l sm:pl-8">
+                {items!.map((post) => (
+                  <PostRow
+                    href={`/blog/${post.id}/`}
+                    title={post.data.title}
+                    description={post.data.description}
+                    kicker={formatDate(post.data.pubDate)}
+                    datetime={post.data.pubDate.toISOString()}
+                  />
+                ))}
               </div>
-
-              <div class="post-item-content">
-
-                <span class="post-item-number">
-                  Article {String(index + 1).padStart(2, '0')}
-                </span>
-
-                <h2 class="post-item-title">{post.data.title}</h2>
-
-                <p class="post-item-date">
-                  <i class="bi bi-calendar-event"></i>
-                  <FormattedDate date={post.data.pubDate} />
-                </p>
-
-                <p class="post-item-desc">
-                  {post.data.description}
-                </p>
-
-                <div class="post-item-links">
-
-                  <a href={`/blog/${post.id}/`} class="project-link">
-                    <i class="bi bi-arrow-right"></i>
-                    Lire l'article
-                  </a>
-
-                </div>
-
-              </div>
-
-            </div>
-
-            {index < posts.length - 1 && (
-              <div class="post-item-divider" style="margin-top:80px;"></div>
-            )}
-
-          </div>
-
-        ))}
-
-      </div>
-
-    ) : (
-
-      <div style="text-align:center;color:var(--text-muted);padding:4rem 0;">
-        <h2>Aucun article pour le moment</h2>
-        <p>Revenez bientôt pour de nouveaux contenus.</p>
-      </div>
-
-    )}
-
-  </div>
-
-</main>
-
-<Footer />
-
-</body>
-</html>
-
-<script>
-const reveals = document.querySelectorAll('.reveal');
-
-const observer = new IntersectionObserver((entries) => {
-  entries.forEach(e => {
-    if (e.isIntersecting) {
-      e.target.classList.add('visible');
+            </section>
+          ))}
+        </>
+      )
     }
-  });
-}, { threshold: 0.12 });
-
-reveals.forEach(el => observer.observe(el));
-</script>
+  </div>
+</BaseLayout>

@@ -1,105 +1,96 @@
 # Portfolio - Melvyn Bariou
 
-My personal portfolio, built with **Astro**, to showcase my projects, experience, and blog articles.
+My personal portfolio, built with **Astro 7** and **Tailwind CSS 4**, to showcase my projects, background and blog articles.
 
-## 🎯 Project Purpose
-
-This portfolio is designed to:
-
-- **Showcase my projects** with detailed pages and a home gallery
-- **Share knowledge** via a blog with Markdown and MDX support
-- **Deliver a smooth experience** with animations and intuitive navigation
-- **Maintain content easily** by simply adding Markdown files
+The design is sober and minimal: floating pill navigation, tilted photo strip, sidebar cards, timeline lists, a full-screen intro with an animated ASCII field, "story" chapters with photo cards and a footer with an ASCII portrait.
 
 ## ✨ Features
 
-- ✅ **Optimal performance** - 100/100 Lighthouse score
-- ✅ **SEO-friendly** - Canonical URLs, OpenGraph, Sitemap, RSS Feed
-- ✅ **Dynamic content** - Projects and articles managed via Markdown
-- ✅ **Dark/Light mode** - Theme persisted in localStorage
-- ✅ **Animations** - Scroll reveal effects and animated particles
-- ✅ **Responsive** - Mobile-first design
-- ✅ **Type-safe** - Full TypeScript support
+- **Static output**: zero JS by default, with small scripts for the theme toggle, the intro animation and the newsletter form (a mock-up: nothing is sent)
+- **Dark/Light mode**: follows the system preference, and the choice is saved in localStorage
+- **Scroll-driven animations** in CSS (`animation-timeline: view()`), with no JS and respecting `prefers-reduced-motion`
+- **Native page transitions** (`@view-transition`)
+- **ASCII portrait** generated at build time from `src/assets/profile.jpg` (sharp)
+- **Content collections** for projects and blog posts (Markdown / MDX)
+- **SEO**: canonical URLs, Open Graph, sitemap and RSS feed
+- **Self-hosted font**: Inter, via Fontsource
 
 ## 📁 Project Structure
 
 ```text
-├── public/
-│   └── fonts/              # Custom fonts
+├── public/                    # Static files (favicons, optional intro video)
 ├── src/
-│   ├── components/         # Reusable components
+│   ├── assets/
+│   │   ├── photos/            # Your photos for the home page strip (optional)
+│   │   └── ...                # Logos, profile picture, screenshots
+│   ├── components/            # UI components (Header, Footer, Intro, Polaroid…)
 │   ├── content/
-│   │   ├── blog/          # Blog articles (Markdown)
-│   │   └── projects/      # Projects (Markdown)
-│   ├── layouts/           # Layouts for blog and projects
-│   ├── pages/
-│   │   ├── index.astro    # Home page
-│   │   ├── about.astro    # About page
-│   │   ├── blog/          # Blog pages
-│   │   └── projects/      # Project pages
-│   ├── styles/            # Global CSS
-│   ├── content.config.ts  # Astro collections
-│   └── consts.ts          # Constants
-├── astro.config.mjs       # Astro config
-├── tsconfig.json
-└── package.json
+│   │   ├── blog/              # Blog articles (Markdown / MDX)
+│   │   └── projects/          # Projects (Markdown / MDX)
+│   ├── layouts/               # BaseLayout + PostLayout (articles & projects)
+│   ├── lib/content.ts         # Collection helpers (sorting, dates)
+│   ├── pages/                 # /, /about, /blog, /projects, /stack, 404, rss.xml
+│   ├── styles/global.css      # Tailwind theme, tokens, prose styles
+│   ├── consts.ts              # Site data: socials, nav, timeline, stack
+│   └── content.config.ts      # Collection schemas
+└── astro.config.mjs
 ```
 
 ## 🚀 Commands
 
-| Command           | Action                                    |
-| :---------------- | :---------------------------------------- |
-| `npm install`     | Install dependencies                      |
-| `npm run dev`     | Start local dev server (`localhost:4321`) |
-| `npm run build`   | Build for production (`./dist/`)          |
-| `npm run preview` | Preview the build                         |
+Requires **Node.js ≥ 22.23** (Node 24 or 26 LTS recommended).
 
-## 📝 Adding a Project
+| Command           | Action                                          |
+| :---------------- | :---------------------------------------------- |
+| `npm install`     | Install dependencies                            |
+| `npm run dev`     | Start local dev server (`localhost:4321`)       |
+| `npm run check`   | Type-check the project (`astro check`)          |
+| `npm run build`   | Type-check and build for production (`./dist/`) |
+| `npm run preview` | Preview the build                               |
 
-1. Create a `.md` file in `src/content/projects/`
-2. Add the frontmatter:
+## ✏️ Editing Content
+
+- **Text, socials, timeline, stack**: `src/consts.ts`
+- **Photo strip on the home page**: put 3 to 6 photos in `src/assets/photos/` (sorted by file name). Without photos, project screenshots are used instead.
+- **Intro video**: put a video in `public/videos/intro.mp4` (ideally under 5 MB), then set `INTRO_VIDEO = '/videos/intro.mp4'` in `src/consts.ts`. By default, an animated ASCII field is displayed.
+- **Colors**: the light/dark tokens at the top of `src/styles/global.css`.
+
+### Adding a Project
+
+Create a `.md` or `.mdx` file in `src/content/projects/`:
 
 ```markdown
 ---
 title: My Project
 description: Short description
-status: live (or wip, archived)
+status: live # live | wip | archived
 technologies: ["React", "Node.js"]
-demoUrl: "https://..."
-githubUrl: "https://..."
-apiDocUrl: "https://..."
+image: "../../assets/my-screenshot.png" # optional, used as cover
+demoUrl: "https://..." # optional
+githubUrl: "https://..." # optional (GitHub or GitLab)
+apiDocUrl: "https://..." # optional
+order: 1 # optional, lower = first
+featured: true # optional, shown on the home page
 ---
 ```
 
-3. Write the content in Markdown
-4. The project automatically appears on `/` and `/projects`
+It automatically appears on `/`, `/about` and `/projects`.
 
-## 📚 Adding a Blog Post
+### Adding a Blog Post
 
-1. Create a `.md` or `.mdx` file in `src/content/blog/`
-2. Add the frontmatter:
+Create a `.md` or `.mdx` file in `src/content/blog/`:
 
 ```markdown
 ---
 title: My Article
 description: Description
 pubDate: 2026-03-07
-heroImage: (optional)
+heroImage: "../../assets/cover.jpg" # optional
+draft: false # optional, true hides it in production
 ---
 ```
 
-3. Write the content
-4. The article automatically appears on `/blog`
-
-## 🎨 Customization
-
-The portfolio uses **CSS variables** for theming (light/dark):
-
-- `--accent` - Primary color
-- `--black` - Dark text
-- `--gray` - Secondary text
-
-Edit `src/styles/global.css` to customize colors and animations.
+It automatically appears on `/`, `/blog` and in the RSS feed.
 
 ## 📄 License
 

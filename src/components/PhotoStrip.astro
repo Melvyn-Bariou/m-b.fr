@@ -1,0 +1,59 @@
+---
+// Bande de photos inclinées. Déposez vos photos dans src/assets/photos/ (jpg, png, webp, avif) :
+// elles sont affichées par ordre alphabétique. Sans photo, les captures des projets sont utilisées.
+import type { ImageMetadata } from 'astro';
+import { Image } from 'astro:assets';
+import { getProjects } from '../lib/content';
+
+const files = import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp,avif}', {
+  eager: true,
+});
+const photos = Object.entries(files)
+  .sort(([a], [b]) => a.localeCompare(b))
+  .map(([file, mod]) => ({
+    src: mod.default,
+    alt: file.split('/').pop()!.replace(/\.\w+$/, '').replace(/^\d+[-_ ]?/, '').replace(/[-_]/g, ' '),
+    href: undefined as string | undefined,
+  }));
+
+const projectShots = (await getProjects())
+  .filter((p) => p.data.image)
+  .map((p) => ({ src: p.data.image!, alt: `Aperçu de ${p.data.title}`, href: `/projects/${p.id}/` }));
+
+const items = (photos.length >= 3 ? photos : projectShots).slice(0, 6);
+const portrait = photos.length >= 3;
+const TILTS = [-2.2, 1.6, -1, 2.4, -1.8, 1.2];
+---
+
+{
+  items.length > 0 && (
+    <div class="reveal overflow-x-auto overflow-y-visible [scrollbar-width:none] sm:overflow-visible">
+      <ul class="mx-auto flex w-max snap-x snap-mandatory gap-5 px-6 py-10 sm:w-auto sm:justify-center sm:gap-6">
+        {items.map((item, i) => {
+          const Tag = item.href ? 'a' : 'div';
+          return (
+            <li class="card-slot snap-center">
+              <Tag
+                href={item.href}
+                class:list={[
+                  'tilt-card block',
+                  portrait ? 'h-72 w-56 sm:h-80 sm:w-64' : 'h-56 w-72 sm:h-64 sm:w-80',
+                ]}
+                data-card
+                style={`--tilt:${TILTS[i % TILTS.length]}deg`}
+              >
+                <Image
+                  src={item.src}
+                  alt={item.alt}
+                  width={640}
+                  class="size-full object-cover"
+                  style={portrait ? undefined : 'object-position:top left'}
+                />
+              </Tag>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  )
+}

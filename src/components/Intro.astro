@@ -1,0 +1,218 @@
+---
+import ArrowDown from '@lucide/astro/icons/arrow-down';
+import { INTRO_VIDEO, SITE } from '../consts';
+---
+
+<section
+  id="intro"
+  class="relative isolate flex h-svh min-h-[560px] cursor-pointer flex-col overflow-hidden bg-bg text-fg"
+  style="margin-top: calc(-1 * var(--header-h))"
+  aria-label="Introduction"
+>
+  {
+    INTRO_VIDEO ? (
+      <video
+        class="absolute inset-0 -z-10 size-full object-cover opacity-40"
+        src={INTRO_VIDEO}
+        autoplay
+        muted
+        loop
+        playsinline
+        preload="metadata"
+        aria-hidden="true"
+      />
+    ) : (
+      <canvas id="intro-canvas" class="absolute inset-0 -z-10 size-full text-muted" aria-hidden="true" />
+    )
+  }
+  <div
+    class="pointer-events-none absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_center,var(--bg)_0%,transparent_55%,transparent_80%,var(--bg)_100%)]"
+  >
+  </div>
+
+  <div class="flex flex-1 flex-col items-center justify-center px-4 text-center">
+    <p class="mb-6 max-w-md text-sm text-balance text-muted">
+      {SITE.role}<span aria-hidden="true"> · </span>{SITE.location}
+    </p>
+    <h1 class="display text-[clamp(2.6rem,11vw,9rem)]">
+      <span class="intro-word inline-block">{SITE.firstName}</span>{' '}
+      <span class="intro-word inline-block [animation-delay:120ms]">{SITE.lastName}</span>
+    </h1>
+    <a
+      href="#content"
+      id="intro-enter"
+      class="mt-12 inline-flex items-center gap-4 border-b border-line pb-2 text-sm text-muted transition hover:border-fg hover:text-fg"
+    >
+      Cliquez n’importe où pour entrer
+      <ArrowDown size={16} class="animate-bounce [animation-duration:2s]" />
+    </a>
+  </div>
+</section>
+
+<style>
+  @media (prefers-reduced-motion: no-preference) {
+    .intro-word {
+      animation: rise 0.9s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+    }
+  }
+  @keyframes rise {
+    from {
+      opacity: 0;
+      translate: 0 0.35em;
+      filter: blur(8px);
+    }
+  }
+</style>
+
+<script>
+  // Clic n'importe où dans l'intro : on descend vers le contenu.
+  const intro = document.getElementById('intro');
+  intro?.addEventListener('click', (e) => {
+    if ((e.target as HTMLElement).closest('a:not(#intro-enter)')) return;
+    e.preventDefault();
+    window.scrollTo({ top: intro.offsetHeight, behavior: 'smooth' });
+  });
+
+  // ── Champ de caractères ASCII animé ─────────────────────
+  const canvas = document.getElementById('intro-canvas') as HTMLCanvasElement | null;
+  const ctx = canvas?.getContext('2d');
+
+  if (canvas && ctx && intro) {
+    const RAMP = ' .:-=+*/<{#';
+    const CELL = 16;
+    const LEVELS = RAMP.length;
+    const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    let w = 0;
+    let h = 0;
+    let cols = 0;
+    let rows = 0;
+    let dpr = 1;
+    let atlas: HTMLCanvasElement;
+    let running = false;
+    let inView = true;
+    let raf = 0;
+    let last = 0;
+    const pointer = { x: -1e4, y: -1e4 };
+
+    // Pré-rendu des glyphes (un par niveau de densité) pour dessiner avec drawImage.
+    function buildAtlas() {
+      atlas = document.createElement('canvas');
+      atlas.width = CELL * dpr * LEVELS;
+      atlas.height = CELL * dpr;
+      const a = atlas.getContext('2d')!;
+      a.scale(dpr, dpr);
+      a.font = `600 ${CELL * 0.78}px ui-monospace, Menlo, monospace`;
+      a.textAlign = 'center';
+      a.textBaseline = 'middle';
+      // Couleur des glyphes : le gris « muted » du thème courant
+      a.fillStyle = getComputedStyle(canvas!).color;
+      for (let i = 1; i < LEVELS; i++) {
+        const t = i / (LEVELS - 1);
+        a.globalAlpha = 0.12 + 0.38 * t;
+        a.fillText(RAMP[i], CELL * i + CELL / 2, CELL / 2 + 1);
+      }
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = canvas!.clientWidth;
+      h = canvas!.clientHeight;
+      canvas!.width = Math.round(w * dpr);
+      canvas!.height = Math.round(h * dpr);
+      cols = Math.ceil(w / CELL);
+      rows = Math.ceil(h / CELL);
+      buildAtlas();
+    }
+
+    function frame(time: number) {
+      const t = time / 1000;
+      ctx!.clearRect(0, 0, canvas!.width, canvas!.height);
+      const s = CELL * dpr;
+      const cx = cols / 2;
+      const cy = rows / 2;
+      const px = pointer.x / CELL;
+      const py = pointer.y / CELL;
+
+      for (let y = 0; y < rows; y++) {
+        for (let x = 0; x < cols; x++) {
+          const dx = x - cx;
+          const dy = (y - cy) * 1.6;
+          const d = Math.sqrt(dx * dx + dy * dy);
+          // Distance normalisée (ellipse de l'écran) pour le vide central
+          const nd = Math.hypot((x - cx) / cx, (y - cy) / cy);
+          let v =
+            Math.sin(x * 0.09 + t * 0.6) +
+            Math.sin(y * 0.13 - t * 0.45) +
+            Math.sin((x + y) * 0.05 + t * 0.3) +
+            Math.sin(d * 0.16 - t * 0.9);
+          v = (v + 4) / 8; // 0..1
+
+          // Halo autour du pointeur
+          const pd = Math.hypot(x - px, (y - py) * 1.4);
+          if (pd < 12) v += (1 - pd / 12) * 0.45;
+
+          // Vide au centre pour garder le nom lisible
+          const fade = Math.min(1, Math.max(0, (nd - 0.2) / 0.6));
+          v *= 0.55 + 0.45 * fade;
+
+          const level = Math.floor(Math.max(0, v - 0.22) * 1.5 * (LEVELS - 1));
+          if (level <= 0) continue;
+          const l = Math.min(LEVELS - 1, level);
+          ctx!.drawImage(atlas, l * s, 0, s, s, x * s, y * s, s, s);
+        }
+      }
+    }
+
+    function loop(time: number) {
+      if (!running) return;
+      raf = requestAnimationFrame(loop);
+      if (time - last < 1000 / 30) return; // ~30 i/s suffisent
+      last = time;
+      frame(time);
+    }
+
+    function start() {
+      if (running || reduced || !inView || document.hidden) return;
+      running = true;
+      raf = requestAnimationFrame(loop);
+    }
+
+    function stop() {
+      running = false;
+      cancelAnimationFrame(raf);
+    }
+
+    resize();
+    frame(performance.now());
+
+    // Changement de thème : on régénère les glyphes avec la nouvelle couleur
+    new MutationObserver(() => {
+      buildAtlas();
+      frame(performance.now());
+    }).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
+    new ResizeObserver(() => {
+      resize();
+      frame(performance.now());
+    }).observe(canvas);
+
+    new IntersectionObserver(([entry]) => {
+      inView = entry.isIntersecting;
+      if (inView) start();
+      else stop();
+    }).observe(intro);
+
+    document.addEventListener('visibilitychange', () => (document.hidden ? stop() : start()));
+
+    intro.addEventListener('pointermove', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      pointer.x = e.clientX - rect.left;
+      pointer.y = e.clientY - rect.top;
+      if (reduced) frame(performance.now());
+    });
+    intro.addEventListener('pointerleave', () => {
+      pointer.x = pointer.y = -1e4;
+    });
+  }
+</script>

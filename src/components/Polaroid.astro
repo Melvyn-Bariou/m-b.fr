@@ -1,0 +1,48 @@
+---
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+
+interface Props {
+  href?: string;
+  caption?: string;
+  note?: string;
+  tilt?: number;
+  /** Format de la photo (aspect-ratio CSS). */
+  ratio?: string;
+  class?: string;
+}
+
+const { href, caption, note, tilt = 0, ratio = '4 / 3', class: className } = Astro.props;
+const Tag = href ? 'a' : 'div';
+---
+
+<div class:list={['reveal card-slot', className]}>
+  <Tag href={href} class="polaroid group/card" data-card style={`--tilt:${tilt}deg`}>
+    <div class="polaroid-media" style={`aspect-ratio:${ratio}`}>
+      <slot />
+    </div>
+    {
+      (caption || note) && (
+        <div class="flex items-start justify-between gap-3 px-1.5 pt-3 pb-1">
+          {caption && (
+            <span class="min-w-0 text-[0.9375rem] leading-snug font-medium tracking-[-0.01em] text-balance">
+              {caption}
+              {href && (
+                <ArrowUpRight
+                  size={15}
+                  stroke-width={2}
+                  class="polaroid-arrow ml-0.5 inline align-[-2px] text-muted"
+                  aria-hidden="true"
+                />
+              )}
+            </span>
+          )}
+          {note && (
+            <span class="shrink-0 rounded-full bg-surface px-2 py-0.5 text-[0.6875rem] font-medium tracking-[0.01em] text-muted">
+              {note}
+            </span>
+          )}
+        </div>
+      )
+    }
+  </Tag>
+</div>

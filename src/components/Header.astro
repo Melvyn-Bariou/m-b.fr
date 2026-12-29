@@ -1,63 +1,68 @@
 ---
-import { SITE_TITLE } from '../consts';
-import HeaderLink from './HeaderLink.astro';
+import Moon from '@lucide/astro/icons/moon';
+import Sun from '@lucide/astro/icons/sun';
+import Logo from './Logo.astro';
+import { NAV, SITE } from '../consts';
+
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(href + '/');
 ---
 
-<header>
-	<nav>
-		<div class="container nav-inner">
-			<a href="/" class="nav-logo">MB<span>.</span></a>
-			<ul class="nav-links">
-			<li><a href="/#projects">Projets</a></li>
-			<li><a href="/#experience">Parcours</a></li>
-			<li><a href="/#stack">Stack</a></li>
-			<li><a href="/#contact">Contact</a></li>
-			</ul>
-			<div class="nav-right">
-			<a href="/projects" class="nav-blog">Voir tous mes projets</a>
-			<a href="/blog" class="nav-blog">Blog</a>
-			<button class="nav-icon-btn" id="lang-btn" title="Changer la langue">FR</button>
-			<button class="nav-icon-btn" id="theme-btn" title="Changer le thème" style="font-size:1.1rem"><i class="bi bi-moon-stars"></i></button>
-			</div>
-		</div>
-	</nav>
+<header class="pointer-events-none sticky top-0 z-50">
+  <div class="mx-auto grid h-(--header-h) max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-3 px-4 sm:px-6">
+    <a
+      href="/"
+      class="group pointer-events-auto flex shrink-0 items-center gap-2.5 justify-self-start rounded-[11px] text-fg lg:rounded-full lg:border lg:border-line lg:bg-bg/80 lg:py-1 lg:pr-4 lg:pl-1 lg:shadow-[0_4px_20px_rgb(0_0_0/0.06)] lg:backdrop-blur-md lg:dark:bg-card/80"
+      aria-label={`${SITE.name}, accueil`}
+    >
+      <Logo
+        size={38}
+        class="rounded-[10px] shadow-[0_6px_18px_-4px_rgb(0_0_0/0.25)] transition-transform duration-300 ease-out group-hover:-rotate-6 group-hover:scale-105 lg:size-8 lg:rounded-[9px] lg:shadow-[0_2px_8px_-2px_rgb(0_0_0/0.3)]"
+      />
+      <span class="hidden text-sm font-semibold tracking-[-0.02em] lg:inline">{SITE.name}</span>
+    </a>
+
+    <nav
+      aria-label="Navigation principale"
+      class="pointer-events-auto rounded-full border border-line bg-bg/80 px-1 shadow-[0_4px_20px_rgb(0_0_0/0.06)] backdrop-blur-md backdrop-saturate-150 dark:bg-card/80"
+    >
+      <ul class="flex items-center text-[0.8125rem] font-medium whitespace-nowrap sm:text-sm">
+        {
+          NAV.map(({ label, href }) => (
+            <li>
+              <a
+                href={href}
+                aria-current={isActive(href) ? 'page' : undefined}
+                class="relative block px-2 py-2 text-fg transition-colors min-[400px]:px-2.5 hover:text-link aria-[current=page]:text-link sm:px-3.5"
+              >
+                {label}
+                {isActive(href) && (
+                  <span class="absolute inset-x-2 -bottom-px h-px bg-gradient-to-r from-transparent via-link to-transparent" />
+                )}
+              </a>
+            </li>
+          ))
+        }
+      </ul>
+    </nav>
+
+    <button
+      id="theme-toggle"
+      type="button"
+      class="pointer-events-auto grid size-9 shrink-0 place-items-center justify-self-end rounded-full border border-line bg-bg/80 text-fg shadow-[0_4px_20px_rgb(0_0_0/0.06)] backdrop-blur-md transition hover:text-link dark:bg-card/80"
+      aria-label="Changer de thème"
+    >
+      <Sun size={16} class="dark:hidden" />
+      <Moon size={16} class="hidden dark:block" />
+    </button>
+  </div>
 </header>
 
-<script is:inline>
-	/* ── Theme toggle ───────────────────────────── */
-	const html = document.documentElement;
-	const themeBtn = document.getElementById('theme-btn');
-	
-	// Récupérer le thème sauvegardé ou utiliser 'light' par défaut
-	let currentTheme = localStorage.getItem('theme') || 'light';
-	
-	// Appliquer le thème au chargement
-	if(themeBtn) {
-		themeBtn.innerHTML = currentTheme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
-	}
-
-	// Au clic
-	if(themeBtn) {
-		themeBtn.addEventListener('click', () => {
-			currentTheme = currentTheme === 'dark' ? 'light' : 'dark';
-			html.setAttribute('data-theme', currentTheme);
-			themeBtn.innerHTML = currentTheme === 'dark' ? '<i class="bi bi-sun"></i>' : '<i class="bi bi-moon-stars"></i>';
-			localStorage.setItem('theme', currentTheme);
-		});
-	} else {
-		console.warn('Theme toggle button not found');
-	}
-
-	/* ── Lang toggle ────────────────────────────── */
-	const langBtn = document.getElementById('lang-btn');
-	let lang = 'FR'; // FR by default
-
-	if(langBtn) {
-		langBtn.addEventListener('click', () => {
-			lang = lang === 'FR' ? 'EN' : 'FR';
-			langBtn.textContent = lang === 'FR' ? 'EN' : 'FR';
-		});
-	} else {
-		console.warn('Lang toggle button not found');
-	}
+<script>
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    const next = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  });
 </script>

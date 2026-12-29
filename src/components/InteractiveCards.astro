@@ -1,0 +1,164 @@
+---
+// Cartes [data-card] : au survol, la carte se redresse, se soulève et s'incline vers le
+// pointeur ; elle s'enfonce dès l'appui. Tout est piloté par des ressorts (amortissement +
+// réponse, comme sur iOS) : chaque animation repart de la valeur affichée et peut être
+// interrompue à tout moment. Styles (ombre, reflet) dans global.css.
+---
+
+<script>
+  type SpringConfig = { damping: number; response: number };
+
+  /** Ressort 1D : amortissement (1 = pas de rebond) et réponse (en secondes). */
+  class Spring {
+    value: number;
+    target: number;
+    velocity = 0;
+    constructor(value: number, public config: SpringConfig) {
+      this.value = value;
+      this.target = value;
+    }
+    step(dt: number) {
+      const { damping, response } = this.config;
+      const stiffness = (2 * Math.PI / response) ** 2;
+      const friction = (4 * Math.PI * damping) / response;
+      const accel = -stiffness * (this.value - this.target) - friction * this.velocity;
+      this.velocity += accel * dt;
+      this.value += this.velocity * dt;
+    }
+    get settled() {
+      return Math.abs(this.value - this.target) < 0.001 && Math.abs(this.velocity) < 0.001;
+    }
+    snap() {
+      this.value = this.target;
+      this.velocity = 0;
+    }
+  }
+
+  // Valeurs Apple : critique (pas de rebond) pour ce qui n'a pas d'élan,
+  // une rotation légèrement amortie pour le redressement.
+  const SMOOTH: SpringConfig = { damping: 1, response: 0.35 };
+  const ROTATE: SpringConfig = { damping: 0.8, response: 0.4 };
+  const PRESS: SpringConfig = { damping: 1, response: 0.15 };
+
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const MAX_TILT = 7; // degrés
+  const HOVER_SCALE = 1.03;
+  const PRESS_SCALE = 0.97;
+  const LIFT = -6; // px
+
+  document.querySelectorAll<HTMLElement>('[data-card]').forEach((card) => {
+    const tilt = parseFloat(card.style.getPropertyValue('--tilt')) || 0;
+    const rot = new Spring(tilt, ROTATE);
+    const rx = new Spring(0, SMOOTH);
+    const ry = new Spring(0, SMOOTH);
+    const lift = new Spring(0, SMOOTH);
+    const scale = new Spring(1, SMOOTH);
+    const springs = [rot, rx, ry, lift, scale];
+
+    let hovered = false;
+    let pressed = false;
+    let frame = 0;
+    let last = 0;
+
+    const render = () => {
+      card.style.rotate = `${rot.value}deg`;
+      card.style.translate = `0 ${lift.value}px`;
+      card.style.scale = String(scale.value);
+      card.style.transform = `perspective(900px) rotateX(${rx.value}deg) rotateY(${ry.value}deg)`;
+    };
+
+    const tick = (now: number) => {
+      const dt = Math.min((now - last) / 1000, 1 / 30);
+      last = now;
+      springs.forEach((s) => s.step(dt));
+      render();
+      if (springs.every((s) => s.settled)) {
+        springs.forEach((s) => s.snap());
+        render();
+        frame = 0;
+      } else {
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const run = () => {
+      if (reduceMotion.matches) {
+        // Mouvement réduit : pas de ressort ni d'inclinaison, état final direct
+        springs.forEach((s) => s.snap());
+        render();
+        return;
+      }
+      if (!frame) {
+        last = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+    };
+
+    const update = () => {
+      const active = hovered || pressed;
+      card.toggleAttribute('data-active', active);
+      rot.target = active ? 0 : tilt;
+      lift.target = active && !pressed ? LIFT : 0;
+      scale.target = pressed ? PRESS_SCALE : active ? HOVER_SCALE : 1;
+      if (!active) rx.target = ry.target = 0;
+      if (reduceMotion.matches) rx.target = ry.target = 0;
+      // Appui : réponse plus vive, pour un retour immédiat sous le doigt
+      scale.config = pressed ? PRESS : SMOOTH;
+      run();
+    };
+
+    card.addEventListener('pointerenter', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      hovered = true;
+      update();
+    });
+
+    card.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'mouse') return;
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width;
+      const py = (e.clientY - r.top) / r.height;
+      card.style.setProperty('--gx', `${px * 100}%`);
+      card.style.setProperty('--gy', `${py * 100}%`);
+      // La carte s'incline vers le pointeur ; les ressorts lissent le mouvement
+      rx.target = (0.5 - py) * 2 * MAX_TILT;
+      ry.target = (px - 0.5) * 2 * MAX_TILT;
+      update();
+    });
+
+    card.addEventListener('pointerleave', () => {
+      hovered = false;
+      pressed = false;
+      update();
+    });
+
+    // Retour dès l'appui, pas au relâchement
+    card.addEventListener('pointerdown', (e) => {
+      if (e.button !== 0) return;
+      pressed = true;
+      update();
+    });
+    const release = () => {
+      if (!pressed) return;
+      pressed = false;
+      update();
+    };
+    card.addEventListener('pointerup', release);
+    // Sur mobile, un défilement annule l'appui
+    card.addEventListener('pointercancel', () => {
+      pressed = false;
+      hovered = false;
+      update();
+    });
+
+    // Clavier : même état que le survol
+    card.addEventListener('focus', () => {
+      hovered = true;
+      update();
+    });
+    card.addEventListener('blur', () => {
+      hovered = false;
+      update();
+    });
+  });
+</script>

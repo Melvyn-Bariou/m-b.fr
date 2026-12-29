@@ -1,0 +1,42 @@
+---
+import BriefcaseBusiness from '@lucide/astro/icons/briefcase-business';
+import { Image } from 'astro:assets';
+import { SITE, TIMELINE, formatPeriod, orgMonogram } from '../consts';
+
+const items = TIMELINE.slice(0, 4);
+---
+
+<section class="rounded-3xl border border-line bg-card p-6">
+  <h2 class="flex items-center gap-3 text-sm font-semibold">
+    <BriefcaseBusiness size={20} stroke-width={1.5} class="text-muted" />
+    Parcours
+  </h2>
+  <ol class="mt-6 space-y-6">
+    {
+      items.map((item) => (
+        <li class="flex items-center gap-4">
+          <span class="grid size-13 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-2 text-[0.65rem] font-semibold text-zinc-700 shadow-[0_1px_4px_rgb(0_0_0/0.08)] ring-1 ring-line">
+            {item.logo ? (
+              <Image src={item.logo} alt="" width={96} class="max-h-full w-auto object-contain" />
+            ) : (
+              orgMonogram(item.org)
+            )}
+          </span>
+          <div class="min-w-0 flex-1">
+            <p class="font-medium leading-snug">{item.org}</p>
+            <div class="mt-1 flex items-baseline justify-between gap-3 text-sm text-muted">
+              <p class="min-w-0 leading-snug">{item.role}</p>
+              <p class="shrink-0 tabular-nums">{formatPeriod(item, 'auj.')}</p>
+            </div>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+  <a
+    href={SITE.linkedin}
+    class="mt-6 block rounded-xl bg-surface py-2.5 text-center text-sm font-medium transition hover:bg-line"
+  >
+    Voir LinkedIn
+  </a>
+</section>

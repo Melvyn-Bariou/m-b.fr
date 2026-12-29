@@ -1,0 +1,95 @@
+---
+// Rendu ASCII d'une image, calculé au build (aucun JS côté client).
+// Les zones sombres de l'image deviennent des caractères denses.
+import path from 'node:path';
+import sharp from 'sharp';
+
+interface Props {
+  /** Image source, relative à la racine du projet. */
+  src?: string;
+  cols?: number;
+  /** Rapport hauteur/largeur d'un caractère (≈ 0.5 pour une police mono). */
+  charAspect?: number;
+  class?: string;
+}
+
+const { src = 'src/assets/logo-ascii-source.png', cols = 64, charAspect = 0.5, class: className } = Astro.props;
+
+const RAMP = ' .:-=+*xo%#@';
+const FAINT = new Set([' ', '.', ':', '-']);
+
+type Run = { text: string; faint: boolean };
+
+async function render(file: string, width: number): Promise<Run[][]> {
+  // Recadre sur le motif (retire les marges unies) avant l'échantillonnage
+  const trimmed = await sharp(path.resolve(process.cwd(), file))
+    .flatten({ background: '#ffffff' })
+    .trim()
+    .extend({ top: 8, bottom: 8, left: 8, right: 8, background: '#ffffff' })
+    .png()
+    .toBuffer();
+  const image = sharp(trimmed);
+  const { width: w = 1, height: h = 1 } = await image.metadata();
+  const height = Math.round(width * (h / w) * charAspect);
+  const { data } = await image
+    .flatten({ background: '#ffffff' })
+    .resize(width, height, { fit: 'fill' })
+    .greyscale()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
+
+  const lines: Run[][] = [];
+  for (let y = 0; y < height; y++) {
+    const runs: Run[] = [];
+    for (let x = 0; x < width; x++) {
+      const darkness = 1 - data[y * width + x] / 255;
+      // Léger motif pour donner de la texture aux zones pleines
+      const jitter = ((x * 7 + y * 13) % 5) / 40;
+      const t = darkness < 0.08 ? 0 : Math.min(1, darkness - jitter);
+      const char = RAMP[Math.min(RAMP.length - 1, Math.ceil(t * (RAMP.length - 1)))];
+      const faint = FAINT.has(char);
+      const last = runs.at(-1);
+      if (last && last.faint === faint) last.text += char;
+      else runs.push({ text: char, faint });
+    }
+    lines.push(runs);
+  }
+  // Retire les lignes vides en haut et en bas
+  const isBlank = (r: Run[]) => r.every((run) => !run.text.trim());
+  while (lines.length && isBlank(lines[0])) lines.shift();
+  while (lines.length && isBlank(lines.at(-1)!)) lines.pop();
+  return lines;
+}
+
+const store = globalThis as { __asciiCache?: Map<string, Run[][]> };
+store.__asciiCache ??= new Map();
+const key = `${src}:${cols}:${charAspect}`;
+if (!store.__asciiCache.has(key)) store.__asciiCache.set(key, await render(src, cols));
+const lines = store.__asciiCache.get(key)!;
+---
+
+<pre
+  class:list={['ascii select-none font-mono leading-[1.05] tracking-[0.02em]', className]}
+  aria-hidden="true">{lines.map((runs) => (<>{runs.map((r) => (r.faint ? <span class="opacity-40">{r.text}</span> : r.text))}{'\n'}</>))}</pre>
+
+<style>
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .ascii {
+        animation: scan linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 45%;
+      }
+    }
+  }
+  @keyframes scan {
+    from {
+      clip-path: inset(0 0 100% 0);
+      opacity: 0.2;
+    }
+    to {
+      clip-path: inset(0 0 0 0);
+      opacity: 1;
+    }
+  }
+</style>

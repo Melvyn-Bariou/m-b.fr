@@ -1,17 +1,12 @@
 ---
+import { formatDate } from '../lib/content';
+
 interface Props {
-	date: Date;
+  date: Date;
+  style?: 'long' | 'short';
 }
 
-const { date } = Astro.props;
+const { date, style = 'short' } = Astro.props;
 ---
 
-<time datetime={date.toISOString()}>
-	{
-		date.toLocaleDateString('en-us', {
-			year: 'numeric',
-			month: 'short',
-			day: 'numeric',
-		})
-	}
-</time>
+<time datetime={date.toISOString()}>{formatDate(date, style)}</time>

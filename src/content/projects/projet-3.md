@@ -4,7 +4,7 @@ description: API REST développée avec Spring Boot pour suivre et enregistrer s
 status: live
 technologies: ["Spring Boot", "Java"]
 githubUrl: "#"
-order: 3
+order: 7
 ---
 
 ## À propos du projet

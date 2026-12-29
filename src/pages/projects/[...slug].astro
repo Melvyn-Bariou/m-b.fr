@@ -1,20 +1,62 @@
 ---
-import { type CollectionEntry, getCollection, render } from 'astro:content';
-import ProjectPost from '../../layouts/ProjectPost.astro';
+import { render } from 'astro:content';
+import ArrowUpRight from '@lucide/astro/icons/arrow-up-right';
+import FileText from '@lucide/astro/icons/file-text';
+import BrandIcon from '../../components/BrandIcon.astro';
+import { PROJECT_STATUS } from '../../consts';
+import PostLayout from '../../layouts/PostLayout.astro';
+import { getProjects, realUrl } from '../../lib/content';
 
 export async function getStaticPaths() {
-	const projects = await getCollection('projects');
-	return projects.map((project) => ({
-		params: { slug: project.id },
-		props: project,
-	}));
+  const projects = await getProjects();
+  return projects.map((project) => ({ params: { slug: project.id }, props: { project } }));
 }
-type Props = CollectionEntry<'projects'>;
 
-const project = Astro.props;
+const { project } = Astro.props;
 const { Content } = await render(project);
+const { title, description, status, technologies, image } = project.data;
+
+const demoUrl = realUrl(project.data.demoUrl);
+const apiDocUrl = realUrl(project.data.apiDocUrl);
+const codeUrl = realUrl(project.data.githubUrl);
+const codeHost = codeUrl?.includes('gitlab') ? 'gitlab' : 'github';
 ---
 
-<ProjectPost {...project.data}>
-	<Content />
-</ProjectPost>
+<PostLayout
+  title={title}
+  description={description}
+  backHref="/projects"
+  backLabel="Retour aux projets"
+  kicker={`Projet · ${PROJECT_STATUS[status]}`}
+  image={image}
+  imageAlt={`Aperçu de ${title}`}
+  type="website"
+>
+  <div slot="meta">
+    <ul class="mt-6 flex flex-wrap gap-2">
+      {technologies.map((t) => <li class="rounded-full border border-line px-3 py-1 text-xs text-muted">{t}</li>)}
+    </ul>
+    {
+      (demoUrl || apiDocUrl || codeUrl) && (
+        <div class="mt-7 flex flex-wrap gap-2">
+          {demoUrl && (
+            <a href={demoUrl} class="inline-flex items-center gap-2 rounded-xl bg-fg px-4 py-2.5 text-sm font-semibold text-bg transition hover:opacity-85">
+              Voir le site <ArrowUpRight size={15} />
+            </a>
+          )}
+          {codeUrl && (
+            <a href={codeUrl} class="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-medium transition hover:bg-line">
+              <BrandIcon name={codeHost} size={15} /> Code source
+            </a>
+          )}
+          {apiDocUrl && (
+            <a href={apiDocUrl} class="inline-flex items-center gap-2 rounded-xl bg-surface px-4 py-2.5 text-sm font-medium transition hover:bg-line">
+              <FileText size={15} /> Documentation
+            </a>
+          )}
+        </div>
+      )
+    }
+  </div>
+  <Content />
+</PostLayout>

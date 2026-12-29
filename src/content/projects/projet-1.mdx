@@ -2,25 +2,22 @@
 title: DefIUT
 description: Plateforme de challenges de code et de cybersécurité style CTF, développée en équipe dans le cadre de la SAE 3.2.
 status: live
-technologies:
-  ["Vue.js", "Node.js", "Express", "PostgreSQL", "Docker", "Sequelize"]
+technologies: ["Vue.js", "Node.js", "Express", "SQLite", "Sequelize", "Docker"]
 githubUrl: "https://gitlab.com/QQtin/defiut"
 image: "../../assets/defiut-screenshot-1.png"
-order: 1
+order: 3
+featured: true
 ---
 
-import screenshot from "../../assets/defiut-screenshot-1.png";
-
 ## À propos du projet
-
-<img src={screenshot.src} alt="Interface DefIUT" />
 
 DefIUT est une plateforme de challenges inspirée de LeetCode et des CTF (Capture The Flag), développée en équipe de 5 dans le cadre de la SAE 3.2 à l'IUT. Elle permet aux étudiants de s'affronter sur des défis de code et de cybersécurité, exécutés dans des environnements isolés via Docker.
 
 ### Fonctionnalités
 
 - **Challenges de code** : Résolution de problèmes algorithmiques avec vérification automatique
-- **Challenges de cybersécurité** : Épreuves CTF exécutées dans des containers Docker isolés
+- **Challenges de cybersécurité** : Épreuves inspirées des CTF
+- **Exécution isolée** : Le code soumis tourne dans un conteneur Docker sans réseau, avec CPU, mémoire et nombre de processus limités
 - **Authentification** : Système de connexion sécurisé avec JWT
 - **Interface moderne** : Frontend Vue.js fluide et réactif
 - **API documentée** : Documentation complète via le Swagger OpenAPI
@@ -29,8 +26,8 @@ DefIUT est une plateforme de challenges inspirée de LeetCode et des CTF (Captur
 
 - **Frontend** : Vue.js servi via Nginx en production
 - **Backend** : Node.js + Express
-- **Base de données** : PostgreSQL avec Sequelize comme ORM
-- **Conteneurisation** : Docker + Docker Compose (front, back, db)
+- **Base de données** : SQLite avec Sequelize comme ORM
+- **Conteneurisation** : Docker + Docker Compose (front et API)
 - **Tests** : Jest (backend) + collection Postman
 
 ## Mon rôle
